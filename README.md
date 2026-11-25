@@ -18,6 +18,16 @@ annotation before running, and packages the report. See [The Claude agent](#the-
 Everything is in one notebook: [Notebooks/PromoterExtraction_adapted_with_rsatconda_refseqannotation.ipynb](Notebooks/PromoterExtraction_adapted_with_rsatconda_refseqannotation.ipynb)
 (Quarto-annotated Jupyter notebook).
 
+## Authors & License
+
+This analysis was carried out by ADA, in the context of a project developed by Miguel Mesquita, of the
+Miguel Soares group, Gulbenkian Institute of Molecular Medicine (GIMM).
+
+The notebook and the Claude agent in this repository were mostly built by Sara B. Salazar, with an early
+contribution from André Barros that helped shape the project's initial direction.
+
+This project is licensed under the [GNU General Public License v3.0](LICENSE).
+
 ## Project structure
 
 ```
