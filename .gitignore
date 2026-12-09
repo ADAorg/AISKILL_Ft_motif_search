@@ -17,7 +17,10 @@ env/
 # =========================
 # Build Outputs
 # =========================
+<<<<<<< HEAD
 dist/
+=======
+>>>>>>> source/main
 build/
 out/
 coverage/
@@ -54,3 +57,14 @@ __pycache__/
 *.swp
 *.swo
 *.tmp
+<<<<<<< HEAD
+=======
+Data/ncbi_dataset_RefSeq_GCF_000001635.27/*.fna
+Data/ncbi_dataset_RefSeq_GCF_000001635.27/*.fna.fai
+Data/ncbi_dataset_RefSeq_GCF_000001635.27/genomic.gff
+runs/
+Data/ncbi_dataset_RefSeq_GCF_000001635.27/*.gz
+Data/ncbi_dataset_RefSeq_GCF_000001635.27/*.gz.*
+Data/ncbi_dataset_RefSeq_GCF_000001635.27/SHA256SUMS
+Data/ncbi_dataset_RefSeq_GCF_000001635.27/genomic.refseq_select_mrna.gff
+>>>>>>> source/main
