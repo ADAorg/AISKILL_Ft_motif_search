@@ -11,7 +11,7 @@ code, and a missing file is an error rather than a quieter zip.
 This is the ONLY way to build the zip. The notebook no longer packages.
 
 The patterns below are the names the notebook writes when run with
-DNA032_RESULTS pointing at the run directory, plus the run record written by
+FTMOTIF_RESULTS pointing at the run directory, plus the run record written by
 runconfig.py. If a filename changes in the notebook, change it here too —
 this list is the enforced copy of the contract; SKILL.md and docs/SOP.md
 describe it.

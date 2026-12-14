@@ -1,12 +1,12 @@
 ---
 name: ft-motif-search-skill
-description: Scan gene promoters for transcription factor binding motifs using RSAT matrix-scan with CIS-BP matrices, and produce a Quarto HTML report, a site map figure and a hits table packaged as a zip. Use this skill whenever the user wants to search for TF motifs or binding sites in promoters, scan promoters with a PWM or position weight matrix, run matrix-scan, look for Spic / Nfe2l2 / Bach1 (or other CIS-BP) motifs in a gene panel, regenerate or update the promoter motif report, or asks anything about the DNA_018 / DNA_032 promoter motif workflow — even if they only say "run the motif search", "scan these genes", or hand over a gene list and a repo.
+description: Scan gene promoters for transcription factor binding motifs using RSAT matrix-scan with CIS-BP matrices, and produce a Quarto HTML report, a site map figure and a hits table packaged as a zip. Use this skill whenever the user wants to search for TF motifs or binding sites in promoters, scan promoters with a PWM or position weight matrix, run matrix-scan, look for Spic / Nfe2l2 / Bach1 (or other CIS-BP) motifs in a gene panel, regenerate or update the promoter motif report, or asks anything about the DNA_018 / AISKILL_Ft_motif_search promoter motif workflow — even if they only say "run the motif search", "scan these genes", or hand over a gene list and a repo.
 model: sonnet
 metadata:
   display-name: "FT Motif Search"
-  version: "0.9.0"
-  updated: "2026-11-09"
-  canonical: ".claude/skills/ft-motif-search-skill/ in the DNA_032 repository"
+  version: "1.0.0"
+  updated: "2026-12-14"
+  canonical: ".claude/skills/ft-motif-search-skill/ in the AISKILL_Ft_motif_search repository"
 ---
 
 # FT Motif Search — promoter scan for transcription factor motifs
@@ -287,10 +287,10 @@ runs/<YYYYMMDD_HHMM>/
 └── results_<YYYYMMDD_HHMM>.zip    # built by package_results.py only (step 9)
 ```
 
-These names are what the notebook writes when `DNA032_RESULTS` is set, and
+These names are what the notebook writes when `FTMOTIF_RESULTS` is set, and
 they are the names `scripts/package_results.py` requires. Do not rename them.
 
-**Always run the notebook copy with `DNA032_RESULTS` set to the run
+**Always run the notebook copy with `FTMOTIF_RESULTS` set to the run
 directory.** Without it the notebook writes to the repository's `Results/`,
 which both modifies tracked files and leaves the run directory without the
 files the zip needs.
@@ -328,13 +328,13 @@ The notebook saves the site map as SVG, PNG and PDF under
 `matrix_scan/` in the run directory; do not redraw it separately.
 
 **Execute the notebook copy with `quarto render`, once, and with nothing
-else.** `DNA032_PROJECT` is the repository root; the notebook needs it when the
+else.** `FTMOTIF_PROJECT` is the repository root; the notebook needs it when the
 run directory is outside the clone, or it falls back to a path on the
 maintainer's server.
 
 ```bash
 cd runs/<YYYYMMDD_HHMM>
-DNA032_RESULTS="$PWD" DNA032_PROJECT="<repository root>" QUARTO_PYTHON="$(command -v python3)" \
+FTMOTIF_RESULTS="$PWD" FTMOTIF_PROJECT="<repository root>" QUARTO_PYTHON="$(command -v python3)" \
     quarto render notebook.ipynb --to html --execute --output notebook_report.html
 ```
 
@@ -645,6 +645,6 @@ that skill's checklist covers the clone and the environment; walk both.
 - [ ] `run_log.md` written by `runconfig.py --log` (not by hand), with the true promoter source, genome check result, gene replacements and every unticked item from this list
 - [ ] `requested_changes.md` written on every run (even if empty of requests): `restyle_sitemap.py --log` entries for any visual change it applied, and every other out-of-scope request added by hand with its outcome — applied, refused (naming the locked setting), not possible here, or needs the maintainer
 - [ ] Site map PNG shown in the chat with its summary, and the site map SVG and PDF handed back as files (step 8), before any packaging
-- [ ] Notebook copy run with `DNA032_RESULTS` set to the run directory, so nothing was written to the repository's `Results/`
+- [ ] Notebook copy run with `FTMOTIF_RESULTS` set to the run directory, so nothing was written to the repository's `Results/`
 - [ ] `verify_run.py` passed (it runs inside `package_results.py`) or its failures were reported; if the repository changed, the run was discarded and redone from a fresh clone, not repaired with git
 - [ ] Zip built only after the user answered yes (step 9), only by `package_results.py`, and its `OK` output (zip path and file list, plus any waived file) shown in the reply

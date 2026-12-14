@@ -4,17 +4,14 @@ Instructions for Claude (Claude Code) when working in this project. Read at the 
 Keep it short (under ~100 lines): only what Claude should always know. Fill in the project section and
 delete what does not apply.
 
-## This project (fill in)
+## This project
 
 - **Summary:** AISKILL_Ft_motif_search for general use, two option: as skill only, has claude code install
-- **Requested by / group:** `<name, group>`
-- **Question to answer:** `<the scientific or practical question, in plain words>`
-- **Data:** `<what is in Data/, where it came from, date received, format>`
-- **Expected outputs:** `<report, figures, tables, files for someone else>`
-- **Methods decided so far:** `<e.g. normalisation, statistical test, thresholds, with the date decided>`
-- **Deadline / status:** `<…>`
-- **Kind of project:** analysis (default) · tool or skill → also follow
-  `PROMPT_build_ai_tool_best_practices.md` · dashboard → `PROMPT_build_dashboard_best_practices.md`
+- **Requested by / group:** Sara, ADA group (owner of the project; all requests come from her)
+- **Data:** `Data/` holds the CIS-BP *Mus musculus* motif matrices (`Mus_musculus_2026_09_17_11_49_am_CISBP/`, downloaded 2026-09-17) and the NCBI RefSeq GRCm39 annotation and genome (`ncbi_dataset_RefSeq_GCF_000001635.27/`; the large FASTA/GFF come from the GitHub Release via `fetch_genome.sh` and are gitignored)
+- **Expected outputs:** for the user of the skill: an HTML report, a site map (SVG/PNG/PDF), a hits and coordinates table and the raw scan, packaged as a zip per run (`runs/<timestamp>/`)
+- **Methods decided so far:** RSAT matrix-scan on CIS-BP matrices, p ≤ 1e-4, order-1 Markov background from the scanned promoters (`oligo-analysis` + `-bgfile`), promoter window 2000 bp upstream / 200 bp downstream of the TSS (upstream length settable), RefSeq Select transcripts, exact gene-symbol matching; reproduced the original results exactly (98/98 sites, 2026-11)
+- **Kind of project:** tool or skill (also follow `PROMPT_build_ai_tool_best_practices.md`)
 
 ## Folders
 
@@ -43,9 +40,21 @@ delete what does not apply.
    exclude, a change of plan), add a dated row to the decision log below and tell me in one line what
    you added. When you learn a lasting project fact (data details, conventions), update the project
    section. Do not log routine steps, and never delete past entries.
+9. **Keep the skill documents in step.** When the method or the skill changes, update
+   `.claude/skills/ft-motif-search-skill/docs/SOP.md` and its Word copy, add an entry to `CHANGELOG.md`
+   (what changed, who asked), and add a revision to `FT_Motif_Search_development_record.docx` (why,
+   what was verified, what is still open). Tell me which you touched.
 
 ## Decision log
 
 | Date | Decision | Why |
 |---|---|---|
-| | | |
+| 2026-12-14 | Track skill usage with GitHub repo traffic (clones / unique cloners of `DNA_032_FTmotif_search_for_agent`), not the genome release download count | Preferred by Sara; traffic counts every chat run's clone. Needs a scheduled snapshot since GitHub keeps only 14 days |
+| 2026-12-14 | Add opt-in feedback at the end of each run (out-of-scope requests, refusals, errors), sent by the user via email (default) or GitHub issue; plan in `PROMPT_usage_tracking_and_feedback.md`, not yet implemented | Method repo is public (issues visible to all); users may have no git or GitHub account |
+| 2026-12-14 | Feedback order changed: GitHub issue first (Recommended), email second for users without a GitHub account | Sara's preference; the issue is filed by the user in their browser, so the sandbox needs no credentials |
+| 2026-12-14 | Feedback email subject fixed as `[FT-MOTIF-FEEDBACK] v<version> <date> <chat\|local>`, body identical to the issue body | So emails can be filtered and later moved into GitHub issues without retyping |
+| 2026-12-14 | Skill judges whether feedback is useful (extra requests, refusals, errors, workarounds, unticked items, user confusion) and explains why before offering; on a clean run it offers without recommending. Emails → issues by hand for now | Sara's request; keeps feedback relevant without pressuring users |
+| 2026-12-14 | Feedback issues and weekly usage counts stored in a dedicated public repo (e.g. `ADAorg/ft-motif-search-feedback`), not the method repo; replaces the private usage repo planned earlier today | Keeps feedback separate from the published method; transparent to users |
+| 2026-12-14 | `CHANGELOG.md` and the development record are both kept: the changelog says what changed and who asked; the record says why, what was verified and what is open. Rule 9 added to keep them, the SOP and its Word copy in step | Sara's request; they are not redundant |
+| 2026-12-14 | Project fully disconnected from DNA_032: env vars `FTMOTIF_PROJECT` / `FTMOTIF_RESULTS` (no fallback), chat skill clones `ADAorg/AISKILL_Ft_motif_search`, genome release to be hosted there. Supersedes the traffic and feedback rows above that name the DNA_032 repo | Sara: the repo will be cloned as a separate skill |
+| 2026-12-14 | Versioning restarts at 1.0.0 (skills) and 1.0 (SOP); 0.x was the DNA_032 project for a specific group | Sara: this repository is the general release, open to everyone |

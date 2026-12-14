@@ -4,11 +4,11 @@
 
 | Field | Value |
 |---|---|
-| Document | SOP — FT Motif Search agent (project DNA_032) |
-| Version | 0.8 |
-| Date | 7 November 2026 |
+| Document | SOP — FT Motif Search agent (project AISKILL_Ft_motif_search) |
+| Version | 1.0 |
+| Date | 14 December 2026 |
 | Applies to | `ft-motif-search-skill` (in repository) and `motif-scan-from-github` (chat) |
-| Repository | https://github.com/ADAorg/DNA_032_FTmotif_search_for_agent |
+| Repository | https://github.com/ADAorg/AISKILL_Ft_motif_search |
 | Owner / contact | Sara Salazar — sara.salazar@gimm.pt |
 
 ## Contents

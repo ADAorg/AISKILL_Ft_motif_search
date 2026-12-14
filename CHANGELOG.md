@@ -1,4 +1,4 @@
-# CHANGELOG — FT Motif Search (DNA_032)
+# CHANGELOG — FT Motif Search (AISKILL_Ft_motif_search)
 
 Tracks what changed in the SOP, the two skills, the scripts and the README, and
 **who asked for it**. Reconstructed from the working conversation up to
@@ -34,6 +34,14 @@ Entry format: `- **TAG** — what changed. *Files:* …`
 ---
 
 
+
+## 2026-12-14
+
+### Requested by the user
+
+- **USER** — Version reset to **1.0.0**: version 0.x was the DNA_032 project for a specific group; this repository is the general release, open to everyone. Both skills at 1.0.0 (2026-12-14), SOP at 1.0. *Files:* both `SKILL.md`, `SOP.md`, SOP `.docx`.
+- **USER** — Project fully disconnected from the earlier DNA_032 repository. Environment variables renamed `DNA032_PROJECT` → `FTMOTIF_PROJECT` and `DNA032_RESULTS` → `FTMOTIF_RESULTS` (no fallback to the old names); the chat skill, `fetch_genome.sh`, the SOP (md and Word), the README, the LICENSE notice and the development record now point to `ADAorg/AISKILL_Ft_motif_search`; chat-skill clone folder renamed `/home/claude/dna032` → `/home/claude/ftmotif`. Entries below dated before today keep the old names, as history. *Files:* notebook, `SKILL.md`, chat-skill `SKILL.md`, `package_results.py`, `fetch_genome.sh`, `SOP.md`, SOP `.docx`, development record, `README.md`, `LICENSE`, `PROMPT_usage_tracking_and_feedback.md`.
+- **USER** — Notebook paths made general: no personal absolute paths, `NOTEBOOK_NAME` set to `PromoterExtraction_motiffinding_rsatconda.ipynb`, RSAT environment taken from `RSAT_ENV` or `PATH`; stored outputs cleaned of the old name and path. README link fixed; merge-conflict markers removed from `.gitignore`.
 
 ## 2026-11-09
 

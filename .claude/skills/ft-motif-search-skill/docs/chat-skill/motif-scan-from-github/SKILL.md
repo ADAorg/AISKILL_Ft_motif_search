@@ -1,24 +1,24 @@
 ---
 name: motif-scan-from-github
-description: Fetch the DNA_032 promoter motif-search repository from GitHub and run it here in chat — install RSAT, scan promoters for transcription factor binding motifs with matrix-scan, and produce the report and site map. Use this skill whenever the user wants to run the promoter motif search, scan promoters for TF motifs, re-render the motif report, try a different motif or p-value against existing promoters, or asks to pull the motif-search repo and work with it, without having a local checkout. Also use it for questions about how that workflow operates.
+description: Fetch the AISKILL_Ft_motif_search repository from GitHub and run it here in chat — install RSAT, scan promoters for transcription factor binding motifs with matrix-scan, and produce the report and site map. Use this skill whenever the user wants to run the promoter motif search, scan promoters for TF motifs, re-render the motif report, try a different motif or p-value against existing promoters, or asks to pull the motif-search repo and work with it, without having a local checkout. Also use it for questions about how that workflow operates.
 model: sonnet
 metadata:
   display-name: "Motif Scan from GitHub"
-  version: "0.9.0"
-  updated: "2026-11-09"
-  repository: "https://github.com/ADAorg/DNA_032_FTmotif_search_for_agent"
+  version: "1.0.0"
+  updated: "2026-12-14"
+  repository: "https://github.com/ADAorg/AISKILL_Ft_motif_search"
   companion: "ft-motif-search-skill, which lives inside the repository"
 ---
 
 # Motif Scan from GitHub
 
-Clone the DNA_032 promoter motif-search repository, set up RSAT, and run the
+Clone the AISKILL_Ft_motif_search repository, set up RSAT, and run the
 scan — inside this chat session, with no local checkout.
 
 **Repository (always this one, never ask):**
 
 ```
-https://github.com/ADAorg/DNA_032_FTmotif_search_for_agent
+https://github.com/ADAorg/AISKILL_Ft_motif_search
 ```
 
 The repository carries its own skill at `.claude/skills/ft-motif-search-skill/`.
@@ -153,7 +153,7 @@ a stage has been measured, put it in the table.
 ### 1. Clone
 
 ```bash
-git clone --depth 1 https://github.com/ADAorg/DNA_032_FTmotif_search_for_agent.git /home/claude/dna032
+git clone --depth 1 https://github.com/ADAorg/AISKILL_Ft_motif_search.git /home/claude/ftmotif
 ```
 
 If this fails asking for a username, the repository is private or has been
@@ -163,7 +163,7 @@ stop; do not try to work around it.
 ### 2. Read the repository's own skill
 
 ```bash
-cat /home/claude/dna032/.claude/skills/ft-motif-search-skill/SKILL.md
+cat /home/claude/ftmotif/.claude/skills/ft-motif-search-skill/SKILL.md
 ```
 
 Follow it from there. Two of its rules bind here too: never present a previous
@@ -231,7 +231,7 @@ Run the repository's own scripts; do not improvise a download. Run them
 detached, from the clone, in this order:
 
 ```bash
-cd /home/claude/dna032
+cd /home/claude/ftmotif
 setsid nohup bash -c '
   set -e
   echo "STAGE genome start"
@@ -282,7 +282,7 @@ If the user uploads a FASTA instead, apply the same two checks before scanning.
 Use the repository's own `scripts/motifscan.py` rather than writing a scan:
 
 ```python
-import sys; sys.path.insert(0, "/home/claude/dna032/.claude/skills/ft-motif-search-skill/scripts")
+import sys; sys.path.insert(0, "/home/claude/ftmotif/.claude/skills/ft-motif-search-skill/scripts")
 from motifscan import RSAT, cisbp_to_transfac, matrix_scan
 ```
 
@@ -309,11 +309,11 @@ notebook copy as the repository skill's step 7 says, with these set:
 
 ```bash
 cd /home/claude/runs/<timestamp>
-DNA032_RESULTS="$PWD" DNA032_PROJECT=/home/claude/dna032 QUARTO_PYTHON="$(command -v python3)" \
+FTMOTIF_RESULTS="$PWD" FTMOTIF_PROJECT=/home/claude/ftmotif QUARTO_PYTHON="$(command -v python3)" \
     quarto render notebook.ipynb --to html --execute --output notebook_report.html
 ```
 
-`DNA032_RESULTS` keeps the outputs out of the clone's `Results/`. `DNA032_PROJECT`
+`FTMOTIF_RESULTS` keeps the outputs out of the clone's `Results/`. `FTMOTIF_PROJECT`
 is needed because the run directory is outside the clone; without it the
 notebook falls back to a path on the maintainer's server.
 
@@ -331,7 +331,7 @@ Build the zip **only** with the repository's `package_results.py` (step 9 of
 the repository `SKILL.md`):
 
 ```bash
-python /home/claude/dna032/.claude/skills/ft-motif-search-skill/scripts/package_results.py \
+python /home/claude/ftmotif/.claude/skills/ft-motif-search-skill/scripts/package_results.py \
     /home/claude/runs/<timestamp>
 ```
 
@@ -371,7 +371,7 @@ notebook does not read all of the ones it exposes.
 `sitemap_*.svg` in the run directory:
 
 ```bash
-python /home/claude/dna032/.claude/skills/ft-motif-search-skill/scripts/restyle_sitemap.py \
+python /home/claude/ftmotif/.claude/skills/ft-motif-search-skill/scripts/restyle_sitemap.py \
     /home/claude/runs/<timestamp>/matrix_scan/sitemap_<name>.svg \
     --recolor Spic=#1B9E77 --hide-gene Sqstm1 --set-text title="Nrf2 network" --bold title \
     --log /home/claude/runs/<timestamp>/requested_changes.md
@@ -489,9 +489,9 @@ check and the outputs. Do not duplicate those here — walk that one too.
 - [ ] Promoters re-extracted in this run from the fetched genome; the committed FASTA was used only if the genome could not be fetched, and that reuse was disclosed in the answer and in the report
 - [ ] All four choices taken from the user — motifs, genes, upstream window, p-value — and the window and threshold reported, flagged where not 2 kb and 1e-4
 - [ ] Every requested gene present in the scanned set; a missing gene stopped the run rather than being scanned around
-- [ ] Outputs written to `/home/claude/runs/<timestamp>/` (notebook run with `DNA032_RESULTS` set to it), nothing written into the clone
+- [ ] Outputs written to `/home/claude/runs/<timestamp>/` (notebook run with `FTMOTIF_RESULTS` set to it), nothing written into the clone
 - [ ] Before each stage the user was told what was starting and whether it takes time; stages that can exceed a minute ran in the background and were checked in rounds of at most 4 minutes, with a message after each round; no single command ran past 300 seconds
-- [ ] Notebook executed once, by `quarto render` only, with `DNA032_RESULTS` and `DNA032_PROJECT` set; if the clone changed it was discarded and cloned again, not repaired with git
+- [ ] Notebook executed once, by `quarto render` only, with `FTMOTIF_RESULTS` and `FTMOTIF_PROJECT` set; if the clone changed it was discarded and cloned again, not repaired with git
 - [ ] `verify_run.py` passed, and its lines were shown in the reply, or its failures were reported to the user
 - [ ] Zip built by `package_results.py`, not by hand, and its `OK` output shown in the reply
 - [ ] `requested_changes.md` written in the run directory on this run (even if empty of requests), every request outside the four choices logged with its outcome, refusals naming the locked setting and the maintainer's address, written before the zip was built, listed in `package_results.py`'s `OK` output (or, if the script did not list it, the user told it is delivered beside the zip), and also returned to the user as its own file

@@ -14,7 +14,7 @@
 # Usage: fetch_genome.sh [refseq_dir]   (default: Data/ncbi_dataset_RefSeq_GCF_000001635.27)
 set -euo pipefail
 
-REPO="ADAorg/DNA_032_FTmotif_search_for_agent"
+REPO="ADAorg/AISKILL_Ft_motif_search"
 TAG="genome-GRCm39-GCF_000001635.27"
 BASE="https://github.com/${REPO}/releases/download/${TAG}"
 DEST="${1:-Data/ncbi_dataset_RefSeq_GCF_000001635.27}"
