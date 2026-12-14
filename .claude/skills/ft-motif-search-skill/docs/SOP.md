@@ -63,7 +63,7 @@ The analysis parameters are fixed so that results from different runs and differ
 - **Use motifs outside the curated set** without the matrices being added to the repository first.
 - **Test for motif enrichment.** `matrix-scan` detects sites above a threshold; it does not compare against a background gene set. Describe results as *scanning*, not *enrichment*.
 - **Modify anything in the repository.** Every run writes to its own output folder and leaves tracked files untouched. Figure edits go into a copy of the notebook in that folder.
-- **Reuse an earlier result.** Each run recomputes everything; previous outputs are never presented as new ones.
+- **Reuse an earlier result.** Each run recomputes the scan, the site map, the hits table and the report; previous outputs are never presented as new ones. The first promoter extraction in a session always comes from the genome. Within the same session, a rescan of the same genes and window with a different motif or p-value may reuse that session's own promoter sequences, and the run log says so.
 
 > **If you need a different genome build, a different background model or another species, do not edit the analysis.** Contact sara.salazar@gimm.pt so the change can be made and validated once, for everyone.
 
@@ -143,7 +143,7 @@ The agent says what it is about to do before each stage, says so when a stage wi
 
 Before it packages anything, the agent checks that what it produced is what you asked for: the same genes, the same promoter window, the same p-value and motifs, and that the repository is unchanged. If that check fails, nothing is packaged and the agent tells you why.
 
-Before packaging the results, the agent shows you the site map so you can check it looks sensible, and gives you the site map as SVG and PDF files to keep. It then asks whether you want the zip with the full report.
+Before packaging the results, the agent shows you the site map so you can check it looks sensible, and gives you the site map as SVG and PDF files to keep. It then asks what to do next: build the zip with the full report, change how the figure looks (the agent applies the change, shows the site map again and asks again), or stop because the image is enough. The zip is always built last, from the final state of the figure, and is rebuilt if you change something afterwards; the agent never builds it on its own.
 
 Before reporting back, the agent walks a closing checklist and tells you about any step it could not complete. Treat such a message as part of the result.
 

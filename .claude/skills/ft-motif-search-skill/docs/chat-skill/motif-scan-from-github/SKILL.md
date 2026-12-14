@@ -1,6 +1,6 @@
 ---
 name: motif-scan-from-github
-description: Fetch the AISKILL_Ft_motif_search repository from GitHub and run it here in chat — install RSAT, scan promoters for transcription factor binding motifs with matrix-scan, and produce the report and site map. Use this skill whenever the user wants to run the promoter motif search, scan promoters for TF motifs, re-render the motif report, try a different motif or p-value against existing promoters, or asks to pull the motif-search repo and work with it, without having a local checkout. Also use it for questions about how that workflow operates.
+description: Fetch the AISKILL_Ft_motif_search repository from GitHub and run it here in chat — install RSAT, scan promoters for transcription factor binding motifs with matrix-scan, and produce the report and site map. Use this skill whenever the user wants to run the promoter motif search, scan promoters for TF motifs, re-render the motif report, rescan the same genes with a different motif or p-value (the promoter FASTA from this session's earlier run may be reused for that, only with the same genes and window; the first extraction always comes from the genome), or asks to pull the motif-search repo and work with it, without having a local checkout. Also use it for questions about how that workflow operates.
 model: sonnet
 metadata:
   display-name: "Motif Scan from GitHub"
@@ -70,7 +70,7 @@ none of the four is skipped.
 | `Bach1` | M10181_3.10 | Bach1 |
 
 **2. Which genes.** Free text — a list of gene symbols. Then run the
-repository's `scripts/check_genes.py` and, if any symbol does not resolve,
+repository's `.claude/skills/ft-motif-search-skill/scripts/check_genes.py` and, if any symbol does not resolve,
 stop, show which ones with the UniProt link it generates for each, and ask for
 replacements. Re-check. Never drop a gene silently and never proceed past a
 miss without asking.
@@ -200,7 +200,9 @@ A few minutes; the user hears about it from the messages described under
 The pin matters twice over. It skips a fresh dependency solve, and it makes every
 session install the same RSAT; the committed scan was reproduced exactly on
 `2026.10.08`. Change the pin deliberately, and re-check that the scan still
-reproduces, not as a side effect of an install. The `clean` at the end returns
+reproduces, not as a side effect of an install. The pinned versions
+(micromamba 2.0.5, rsat-core 2026.10.08, quarto-cli 1.11.9) were verified
+together on 2026-12-14; if any of them is changed, re-check all three together. The `clean` at the end returns
 the package cache's disk space.
 
 `biopython` is not optional: `pyfaidx` refuses to open a bgzipped FASTA without
@@ -214,7 +216,7 @@ minute to install. The notebook needs Quarto's own Jupyter packages, which the
 same line installs.
 
 `cairosvg` is also not optional if a presentation change is requested:
-`restyle_sitemap.py` (section 5b) needs it to regenerate PNG and PDF from an
+`restyle_sitemap.py` (see the repository's `references/presentation-changes.md`) needs it to regenerate PNG and PDF from an
 edited SVG. Without it the script still edits the SVG but leaves the PNG and
 PDF as they were, which then disagree with it.
 
@@ -261,51 +263,41 @@ that was the workaround this step replaces, and it is now a deviation.
 
 ### 4. Promoter sequences
 
-Extract them in this run, from the genome. `Results/promoters_sequences.fasta`
-in the repository is a **previous run's output**, not an input: the repository
-skill's rule is to re-extract whenever the genome is available, and here it is.
-Ignore the committed FASTA even when the requested genes all appear in it.
+The repository skill's promoter rule applies unchanged; read it there. In short:
 
-Scanning that file is a fallback only if the genome genuinely cannot be
-fetched. In that case it carries conditions: confirm it contains **every**
-requested gene, confirm each sequence matches the chosen window (upstream +
-201 bp), and state plainly, in the answer and in anything rendered, that the
-promoters come from a previous extraction and were **not** regenerated in this
-session. If any gene is missing, stop and say so rather than scanning a partial
-set. `select_promoters()` raising on a missing gene is the correct outcome, not
-an obstacle to route around.
+- **The first extraction in this session comes from the genome**, which is
+  fetched here. `Results/promoters_sequences.fasta` in the repository is a
+  **previous run's output**, not an input, and is never used while the genome is
+  available, even when the requested genes all appear in it.
+- **A later rescan in this session** (new motif or p-value, same genes and same
+  window) may reuse the FASTA from this session's own earlier run directory under
+  `/home/claude/runs/`. Check the earlier run's `run_config.yaml` for the same
+  genes and window, record it with `--promoters reused:<path>` in `run_log.md`,
+  and say so in the answer and the report. If the genes or the window differ,
+  extract again.
+- **Scanning the committed FASTA is a fallback only** if the genome genuinely
+  cannot be fetched, and then under the conditions the repository skill gives:
+  every requested gene present, each sequence matching the chosen window
+  (upstream + 201 bp), and a plain statement, in the answer and in anything
+  rendered, that the promoters come from a previous extraction and were **not**
+  regenerated in this session. If any gene is missing, stop and say so rather
+  than scanning a partial set. `select_promoters()` raising on a missing gene is
+  the correct outcome, not an obstacle to route around.
 
-If the user uploads a FASTA instead, apply the same two checks before scanning.
+If the user uploads a FASTA instead, apply the same checks before scanning.
 
 ### 5. Scan and report
 
-Use the repository's own `scripts/motifscan.py` rather than writing a scan:
+Run the analysis exactly as the repository's `SKILL.md` says: steps 7 to 9, and
+the files in its `references/` folder (settings and locks, presentation changes,
+run records), each read when its "read this when" line applies. None of that is
+repeated here; this section gives only what is specific to this session. The
+repository skill writes script paths from the repository root, which here is
+`/home/claude/ftmotif`.
 
-```python
-import sys; sys.path.insert(0, "/home/claude/ftmotif/.claude/skills/ft-motif-search-skill/scripts")
-from motifscan import RSAT, cisbp_to_transfac, matrix_scan
-```
-
-Its `runconfig.py` defines what may be changed, and is the enforcing copy: if
-this file and that module ever disagree, the module is right. Settable are the
-motifs, the genes, the p-value, the **upstream** promoter length (1 kb and up,
-no ceiling) and the figure appearance. Locked are the genome (species,
-accession, assembly, annotation release), the background model and Markov
-order, the pseudo-counts, the **downstream** promoter length of 200 bp, the
-strand handling and coordinate origin, the transcript filter, the matrix
-scaling and the gene matching.
-
-Note the promoter window is split deliberately: the upstream length is the
-user's, while the fixed 200 bp downstream is what holds the TSS offset constant
-under `-origin end`, so changing the upstream length never shifts a reported
-coordinate. Everything else in the locked list stays untouchable — do not edit
-the scripts to get around a refusal.
-
-Load settings through that module and relay its refusals verbatim — they name
-the maintainer, **sara.salazar@gimm.pt**, for anything locked.
-
-Write outputs to `/home/claude/runs/<timestamp>/`, never into the clone. Run the
-notebook copy as the repository skill's step 7 says, with these set:
+Write outputs to `/home/claude/runs/<timestamp>/`, never into the clone. Set up
+the notebook copy there as the repository skill's step 7 says, then run it with
+these set:
 
 ```bash
 cd /home/claude/runs/<timestamp>
@@ -315,154 +307,28 @@ FTMOTIF_RESULTS="$PWD" FTMOTIF_PROJECT=/home/claude/ftmotif QUARTO_PYTHON="$(com
 
 `FTMOTIF_RESULTS` keeps the outputs out of the clone's `Results/`. `FTMOTIF_PROJECT`
 is needed because the run directory is outside the clone; without it the
-notebook falls back to a path on the maintainer's server.
-
-**Execute the notebook with `quarto render`, once, and nothing else.** Never use
-nbclient, papermill or `jupyter nbconvert --execute`. The notebook's last cell is
-only skipped by Quarto (`eval: false`); any other executor runs it, and it then
-renders the **committed** notebook, re-running the default panel (37 genes, 5 kb)
-over the run's outputs and modifying a tracked file. That happened in a test run.
+notebook falls back to a path on the maintainer's server. Execute with
+`quarto render`, once, and nothing else (the repository skill says why).
 
 If the clone does change, do not repair it with `git checkout`, `restore`,
 `reset` or `stash`: they are forbidden. The clone is disposable here. Discard it,
 clone again, and redo the run.
 
-Build the zip **only** with the repository's `package_results.py` (step 9 of
-the repository `SKILL.md`):
+After the render, follow step 8 of the repository skill: show the site map PNG
+and hand back the SVG and PDF, then ask its single-select question (`Build the
+zip`, `Change how the figure looks`, `No, the image is enough`) and repeat it
+after every change. **Do not build the zip on your own.** Build it only after
+the user chooses `Build the zip`, last, from the final state, and rebuild it if
+a change comes afterwards:
 
 ```bash
 python /home/claude/ftmotif/.claude/skills/ft-motif-search-skill/scripts/package_results.py \
     /home/claude/runs/<timestamp>
 ```
 
-It first runs `verify_run.py`, which compares what the run produced with the
-genes, window, p-value and motifs recorded in the run's own `run_config.yaml`
-and checks the repository is unchanged; a failure there means the run is wrong
-even though every file is present, so do not zip it anyway. Show its lines in
-the reply. It then refuses to build a zip that is missing any required file and
-names what is absent. If it refuses, produce the missing files and run it again —
-never zip files by hand, and never call a partial zip complete. Present the report and
-the site map as files, the site map on its own as well as inside the zip, and
-show the script's `OK` output (zip path and file list) in the reply.
-
-### 5b. Changing how the results look
-
-The line is **analysis versus presentation**.
-
-**The analysis is never touched.** That is where a motif lies in the promoter —
-the site positions, strands, scores and p-values, which are the result itself —
-and everything that produces them: the promoter extraction, the matrix
-conversion, the RSAT calls and every parameter in them, and the hit table. It
-also includes what marker size means: size must keep growing with significance
-(a smaller p-value gives a larger marker), and that mapping is not changed. A
-locked parameter stays refused; nothing in this section turns a refusal into
-permission. A request to move a site or change what marker size means is
-refused exactly like a locked analysis setting, and recorded the same way: in
-`requested_changes.md`'s "Refused or not possible" section, naming which of
-the two it would have touched.
-
-**Everything else visual may be changed**, including scaling. That covers marker
-shape, colour, font weight and size, labels, title, legend, figure size and
-layout, the order of the promoter lanes, and making all markers or all text
-larger or smaller together. `runconfig.py` exposes only some of these, and the
-notebook does not read all of the ones it exposes.
-
-**Use `scripts/restyle_sitemap.py` first**, on the already-rendered
-`sitemap_*.svg` in the run directory:
-
-```bash
-python /home/claude/ftmotif/.claude/skills/ft-motif-search-skill/scripts/restyle_sitemap.py \
-    /home/claude/runs/<timestamp>/matrix_scan/sitemap_<name>.svg \
-    --recolor Spic=#1B9E77 --hide-gene Sqstm1 --set-text title="Nrf2 network" --bold title \
-    --log /home/claude/runs/<timestamp>/requested_changes.md
-```
-
-It recolours a motif, hides a gene's lane, edits the title or a label's text,
-sets font-weight or font-size, and swaps a marker's shape -- each new shape
-sized from that marker's own existing bounding box, so a point that was bigger
-because it was more significant stays exactly as big. It never writes a
-coordinate, checks that itself before writing anything, and refuses (nothing
-written) if a requested gene or motif is not in the figure. It then
-regenerates the PNG and PDF from the edited SVG (needs `cairosvg`, installed in
-step 3) so all three formats in the zip agree. With `--log`, it also writes its
-own "Applied" entry into `requested_changes.md` (section 6) from what it
-actually changed -- do not describe the same edit yourself.
-
-For a visual change it does not support (figure size, layout, promoter sort
-order, a new kind of element), edit the **figure-drawing code of the notebook
-copy in the run directory** instead, then run that copy again with
-`quarto render`, so the figure and the report still come from the same
-notebook. The clone stays untouched either way. Do not redraw a figure outside
-the notebook or `restyle_sitemap.py`, and do not edit an output by hand.
-
-There is no equivalent self-check for this path -- the figure-drawing code can
-do anything, and nothing here tries to constrain what kind of visual edit it
-makes. What keeps the boundary real is narrower: the edit stays inside the
-figure-drawing cell, never the analysis cells (where `hits`, `lim`, `tss_pos`
-or anything upstream of them is computed), and the entry in
-`requested_changes.md` is **the new cell's actual code**, pasted in full as a
-fenced code block, not a prose description of it -- so a reader can check for
-themselves that nothing in it computes a position. Name the cell or function
-changed, alongside the code.
-
-The repository skill carries the same rule. If an older clone's text seems to
-say otherwise, this is the newer rule for presentation.
-
-If the requested change would remove information the figure carries, say so
-once and offer a way to keep it. Circles instead of triangles, for example, drop
-the strand, which the triangles show by pointing up or down; filled and open
-circles, or an added strand column, would keep it. Then do what the user decides.
-
-### 6. Record what the user asked to change
-
-The four questions and their defaults are this skill's own. Anything else the
-user asks for goes in `requested_changes.md` in the run directory: a different
-colour or title, an extra output, a change of wording, a request to alter a
-locked parameter, anything outside the four choices. The user can hand the file
-to the maintainer (**sara.salazar@gimm.pt**), so a request is never lost
-inside a chat, and the file shows what was done by default and what was asked.
-
-For a visual change applied with `restyle_sitemap.py --log`, the script writes
-its own "Applied" entry from what it actually changed -- do not also describe
-it yourself. Add everything else by hand: a change made by editing the
-notebook copy instead, a refusal, or anything not possible here.
-
-Do not log the answers to the four questions; `my_settings.yaml` and
-`run_config.yaml` already hold those. Do not log your own suggestions as the
-user's requests. If you suggested something and the user accepted it, record it
-as *suggested by the agent, accepted*.
-
-Write one entry per request, in the user's own words, with what was done and a
-status: **applied**, **refused** (locked), **not possible here**, or **needs the
-maintainer**. For a refusal, give the setting's name and relay the message from
-`runconfig.py` as it was shown.
-
-```markdown
-# Requested changes — run <timestamp>
-
-Run <timestamp> · repository commit <short hash> · skill <version>
-
-## Applied
-- "<what the user asked>" → <what was done> (setting: figure.width_in = 12)
-
-## Refused or not possible
-- "<what the user asked>" → <reason>. Locked: <setting>. Contact sara.salazar@gimm.pt.
-
-## For the maintainer
-- "<what the user asked>" → needs a code or method change, not a setting
-```
-
-Write the file on **every** run. When nothing was asked, it says *No changes
-requested beyond the four choices.* A missing file cannot be told apart from a
-forgotten one.
-
-Write it **before** the zip is built in step 5. `package_results.py` lists it in
-its contract and refuses to build without it, so it travels inside the zip.
-Also return it to the user as its own file, next to the site map.
-
-Check that the script's `OK` output lists `requested_changes.md`. If it does
-not, the clone predates that contract line: say so, deliver the file beside the
-zip instead, and do not add it to the zip by hand or edit the script.
+Show the script's `OK` output (zip path and file list) and the `verify_run.py`
+lines in the reply. Hand back the HTML report and `requested_changes.md` as files
+too, next to the site map, whether or not a zip was built.
 
 ## Checklist before finishing
 
@@ -485,16 +351,17 @@ check and the outputs. Do not duplicate those here — walk that one too.
 - [ ] `biopython` installed before any attempt to read a bgzipped FASTA with `pyfaidx`
 - [ ] The RSAT environment was never put on `PATH` or activated; `python3 -m pip` and `python3` were used throughout
 - [ ] Genome fetched and verified with `fetch_genome.sh` and `check_genome.py` before any extraction, and the user told the first fetch was running rather than left waiting in silence
-- [ ] `prefilter_gff.py` run after the check, and the notebook copy changed only in its parameter cell and, where the user asked for a visual change not handled by `restyle_sitemap.py`, in its figure-drawing code — never in the analysis cells — with the new cell's actual code (not a description of it) recorded in `requested_changes.md` (the report names `genomic.refseq_select_mrna.gff` as the annotation read)
-- [ ] Promoters re-extracted in this run from the fetched genome; the committed FASTA was used only if the genome could not be fetched, and that reuse was disclosed in the answer and in the report
+- [ ] `prefilter_gff.py` run after the check (the report names `genomic.refseq_select_mrna.gff` as the annotation read), and the notebook copy edited only as the repository skill's step 7 and `references/presentation-changes.md` allow
+- [ ] Promoters: the first extraction in this session came from the fetched genome; a later rescan reused this session's own FASTA only with the same genes and window, logged as `reused:<path>`; the committed FASTA was used only if the genome could not be fetched, and that was disclosed in the answer and in the report
 - [ ] All four choices taken from the user — motifs, genes, upstream window, p-value — and the window and threshold reported, flagged where not 2 kb and 1e-4
 - [ ] Every requested gene present in the scanned set; a missing gene stopped the run rather than being scanned around
 - [ ] Outputs written to `/home/claude/runs/<timestamp>/` (notebook run with `FTMOTIF_RESULTS` set to it), nothing written into the clone
 - [ ] Before each stage the user was told what was starting and whether it takes time; stages that can exceed a minute ran in the background and were checked in rounds of at most 4 minutes, with a message after each round; no single command ran past 300 seconds
 - [ ] Notebook executed once, by `quarto render` only, with `FTMOTIF_RESULTS` and `FTMOTIF_PROJECT` set; if the clone changed it was discarded and cloned again, not repaired with git
 - [ ] `verify_run.py` passed, and its lines were shown in the reply, or its failures were reported to the user
-- [ ] Zip built by `package_results.py`, not by hand, and its `OK` output shown in the reply
-- [ ] `requested_changes.md` written in the run directory on this run (even if empty of requests), every request outside the four choices logged with its outcome, refusals naming the locked setting and the maintainer's address, written before the zip was built, listed in `package_results.py`'s `OK` output (or, if the script did not list it, the user told it is delivered beside the zip), and also returned to the user as its own file
+- [ ] The zip was not built until the user chose `Build the zip` in step 8 of the repository skill; it was built last, from the final state, by `package_results.py` (rebuilt if a change came after), and its `OK` output shown in the reply
+- [ ] The step 8 question was asked after the site map and again after every figure change, until the user chose the zip or stopped
+- [ ] `requested_changes.md` written on this run (even if empty of requests) as the repository skill's `references/run-records.md` says, and returned to the user as its own file
 - [ ] No genome, API or sequence source substituted for the ones the repository specifies
 
 ---
