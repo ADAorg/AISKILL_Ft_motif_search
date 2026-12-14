@@ -41,6 +41,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import re
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -94,18 +95,14 @@ LOCKED_WHY: dict[str, str] = {
 # --------------------------------------------------------------------------
 SETTABLE_DEFAULTS: dict = {
     "analysis": {
-        "motifs": ["Spic", "Nfe2l2_1", "Nfe2l2_2", "Bach1"],
+        "motifs": [],                   # motif labels: the TF name, or <TF>_1, <TF>_2 when several of its matrices are scanned
+        "matrices": {},                 # accession of each motif label, e.g. {"Spic": "M03221_3.10", "Nfe2l2_1": "M09222_3.10", "Nfe2l2_2": "M10174_3.10"}
         "genes": [],
         "pvalue": 1e-4,
         "promoter_upstream_bp": 2000,   # 200 bp downstream is locked
     },
     "figure": {
-        "colors": {
-            "Spic": "#E64B35",
-            "Nfe2l2_1": "#4DBBD5",
-            "Nfe2l2_2": "#00A087",
-            "Bach1": "#3C5488",
-        },
+        "colors": {},                   # factor name -> hex, e.g. {"Spic": "#E64B35"}; empty = the notebook's palette
         "width_in": 9.0,
         "row_height_in": 0.33,
         "dpi": 300,
@@ -142,7 +139,9 @@ def _deep_merge(base: dict, override: dict, path: str = "") -> dict:
                 f"  Settable sections are: {', '.join(SETTABLE_DEFAULTS)}.\n"
                 f"  If you need this changed, contact {MAINTAINER}."
             )
-        if isinstance(out[k], dict) and isinstance(v, dict):
+        # an empty default dict (matrices, colors) is keyed by the factors the user
+        # names, so its keys are free; every other dict has a fixed set of keys
+        if isinstance(out[k], dict) and out[k] and isinstance(v, dict):
             out[k] = _deep_merge(out[k], v, here)
         else:
             out[k] = v
@@ -162,6 +161,13 @@ def validate(cfg: dict) -> list[str]:
         problems.append(f"analysis.promoter_upstream_bp must be a whole number of bp, at least 1000; got {up!r}")
     if not a.get("motifs"):
         problems.append("analysis.motifs is empty — choose at least one transcription factor")
+    mats = a.get("matrices") or {}
+    if mats:
+        if set(mats) != set(a.get("motifs") or []):
+            problems.append("analysis.matrices must name the chosen matrix of exactly the factors in analysis.motifs")
+        for tf, acc in mats.items():
+            if not (isinstance(acc, str) and re.fullmatch(r"M\d+_[\d.]+", acc)):
+                problems.append(f"analysis.matrices[{tf!r}] must be a CIS-BP accession like 'M03221_3.10'; got {acc!r}")
 
     if f.get("sort_promoters_by") not in SORT_CHOICES:
         problems.append(f"figure.sort_promoters_by must be one of {sorted(SORT_CHOICES)}")
@@ -352,7 +358,8 @@ def write_run_log(cfg: dict, path: str | Path, *, promoters: str, genome_check: 
         "",
         "## What was run",
         "",
-        f"- Motifs: {', '.join(a['motifs'])}",
+        "- Motifs: " + ", ".join(f"{m} ({a['matrices'][m]})" if a.get("matrices", {}).get(m) else m
+                                for m in a["motifs"]),
         f"- Genes ({len(a['genes'])}): {', '.join(a['genes']) or '—'}",
         f"- Gene check replacements: {'; '.join(replaced) if replaced else 'none'}",
         f"- Promoter window: -{a['promoter_upstream_bp']} / +{LOCKED['promoter_downstream_bp']} bp",

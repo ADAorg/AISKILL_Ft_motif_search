@@ -7,10 +7,10 @@ compressed files, so a missing package surfaces before the ~0.9 GB download
 rather than at promoter extraction:
 
 ```bash
-python -c "import pyranges, pyfaidx, Bio"   # Bio = biopython, needed for bgzipped FASTA
+python -c "import pyranges, pyfaidx, Bio, logomaker"   # Bio = biopython, needed for bgzipped FASTA; logomaker draws the motif logos
 ```
 
-Install whatever is missing (`pip install "pyranges<1" pyfaidx biopython`),
+Install whatever is missing (`pip install "pyranges<1" pyfaidx biopython logomaker`),
 then fetch it from the repo's GitHub Release:
 
 ```bash

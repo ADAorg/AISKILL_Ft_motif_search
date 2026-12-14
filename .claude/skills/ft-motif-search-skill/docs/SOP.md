@@ -45,10 +45,11 @@ The analysis parameters are fixed so that results from different runs and differ
 ### What the agent can do
 
 - Scan the promoters of any mouse gene present in the RefSeq GRCm39 annotation.
-- Scan one or several of the four curated motifs: Spic, Nfe2l2_1, Nfe2l2_2, Bach1.
+- Scan for the motifs of any transcription factor that has a matrix in the CIS-BP *Mus musculus* collection, with one or several of its matrices. You name the factors; there is no fixed list.
 - Choose how far upstream of the TSS the promoter extends: 1 kb, 2 kb (default), 5 kb, or any distance you ask for from 1 kb up, with no upper limit. The 200 bp downstream of the TSS is fixed.
 - Use a significance threshold of 1e-4 (default), 1e-3, 1e-5, or a value you supply.
-- Tell you which of your gene symbols it could not find, with a UniProt link for each, and accept replacements before running.
+- Tell you which of your gene symbols or transcription factor names it could not find, with a UniProt link for each so you can check for another main name, and accept replacements before running.
+- Show the matrices CIS-BP holds for each factor, with their logos, information content and whether they are direct or inferred, and let you tick the ones to scan with.
 - Change how the figures look: marker shape and size, colours, font weight and size, labels, title, legend, and the order of the promoters. Most of these are applied straight to the rendered site map (no re-run needed); figure size, layout, promoter sort order or anything else outside that is made in the figure code of a copy of the notebook inside your own run folder, never in the repository's.
 - Say what it is about to do before each stage, and say beforehand when a stage takes time.
 - Produce a zip containing the report, the site map as SVG, PNG and PDF, the hits table as CSV, the raw RSAT output and the run record (`run_log.md`, `run_config.yaml`, `my_settings.yaml`, `requested_changes.md`).
@@ -60,7 +61,7 @@ The analysis parameters are fixed so that results from different runs and differ
 - **Change the method.** The genome build, background model, pseudo-counts, strand handling, transcript selection, gene matching and the 200 bp downstream of the TSS are fixed. A request to change any of these is refused, not silently ignored.
 - **Change where a motif lies in the promoter, or what the size of a marker means.** Site positions are the result itself, and marker size must keep growing as the p-value gets smaller. Everything else about the figure is yours to change.
 - **Work on species other than mouse.** The analysis is validated for GRCm39 only.
-- **Use motifs outside the curated set** without the matrices being added to the repository first.
+- **Use a matrix that is not in the CIS-BP *Mus musculus* collection in the repository.** A factor that CIS-BP lists without a matrix cannot be scanned for, and the agent does not borrow one from another species or database.
 - **Test for motif enrichment.** `matrix-scan` detects sites above a threshold; it does not compare against a background gene set. Describe results as *scanning*, not *enrichment*.
 - **Modify anything in the repository.** Every run writes to its own output folder and leaves tracked files untouched. Figure edits go into a copy of the notebook in that folder.
 - **Reuse an earlier result.** Each run recomputes the scan, the site map, the hits table and the report; previous outputs are never presented as new ones. The first promoter extraction in a session always comes from the genome. Within the same session, a rescan of the same genes and window with a different motif or p-value may reuse that session's own promoter sequences, and the run log says so.
@@ -90,7 +91,7 @@ If you would rather run it locally, you need:
    ```bash
    conda create -n rsat -c conda-forge -c bioconda rsat-core
    ```
-3. A Python environment with `pyranges` (<1), `pyfaidx`, `biopython`, `pandas`, `numpy`, `matplotlib`, `pillow`, `itables`, `session-info` and `pyyaml`, plus Quarto for the report. `cairosvg` is optional, needed only so a visual change can regenerate the PNG and PDF to match an edited site map.
+3. A Python environment with `pyranges` (<1), `pyfaidx`, `biopython`, `pandas`, `numpy`, `matplotlib`, `pillow`, `logomaker`, `itables`, `session-info` and `pyyaml`, plus Quarto for the report. `cairosvg` is optional, needed only so a visual change can regenerate the PNG and PDF to match an edited site map.
 
 The agent fetches the genome if it is not already present.
 
@@ -114,7 +115,7 @@ You can also just say "run the motif search" and answer the questions that follo
 
 The agent asks for four things, one at a time, and waits for each answer. Answer them in order; do not expect it to guess.
 
-1. **Which motifs.** Choose one or more of Spic, Nfe2l2_1, Nfe2l2_2 and Bach1. Nfe2l2 has two matrices in CIS-BP; selecting both is normal and they are reported separately.
+1. **Which motifs.** Name the transcription factors, as mouse symbols (for example Spic, Nfe2l2, Bach1); case does not matter. The agent checks each name against CIS-BP. A name it cannot find, or that CIS-BP lists without a matrix, is reported with a UniProt link so you can look for another main name, and you give a replacement. A name that CIS-BP lists without a matrix cannot be scanned for; you can leave it out. The agent then shows each factor's matrices with their logos and a toggled list to tick the ones to scan with; you may tick several matrices for one factor, and they are then labelled `<factor>_1`, `<factor>_2` in the results. A factor marked inferred (`I`) takes its matrix from a homologous protein; a Loose / permissive matrix reports many sites. With more than ten motifs the agent adds extra colours to the site map; they get harder to tell apart as the number grows.
 2. **Which genes.** Give official mouse gene symbols, separated by commas or spaces. Case does not matter.
 3. **How far upstream the promoter extends.** 1 kb, 2 kb (recommended) or 5 kb, or type any distance from 1,000 bp up; there is no upper limit, and anything under 1 kb is rejected. Only the upstream length is yours to set: the 200 bp downstream of the TSS is fixed, because that is what keeps coordinates comparable when the upstream length changes.
 4. **Which p-value threshold.** 1e-4 is the published default. 1e-5 is stricter and returns fewer sites; 1e-3 is more permissive and returns more. You may type another value.
@@ -217,7 +218,7 @@ For anything this SOP does not cover, and in particular for any change to the me
 Contact the owner when you need:
 
 - A different background model, genome build or species.
-- Motifs beyond the four curated ones, or matrices from another database.
+- Matrices from another database, or from another species.
 - Motif enrichment testing rather than site scanning.
 - A change to the report format or to the analysis code.
 - Access to the repository, if it is private when you try to use it.

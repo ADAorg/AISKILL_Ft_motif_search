@@ -76,7 +76,7 @@ AISKILL_Ft_motif_search/
 | **RSAT** (`rsat-core`, bioconda)                              | `matrix-scan`, `oligo-analysis`    | Perl-based; tested with `rsat-core` 2025.04.04 and 2026.10.08                                                                                                                               |
 | Python ≥ 3.10                                                        | notebook kernel                        |                                                                                                                                                                                               |
 | `pyranges` (0.x), `pyfaidx`, `biopython`, `pandas`, `numpy` | GFF parsing, promoter extraction       | the notebook uses the pyranges 0.x API (`Feature`, `five_end`, `slack`), so pin `pyranges<1`; pyfaidx needs `biopython` ≥ 1.73 to read the bgzipped genome from the GitHub Release |
-| `matplotlib`, `pillow`                                            | site map, CIS-BP logos                 |                                                                                                                                                                                               |
+| `matplotlib`, `pillow`, `logomaker`                               | site map, motif logos                  |                                                                                                                                                                                               |
 | `itables`, `session-info`                                         | interactive tables, session record     |                                                                                                                                                                                               |
 | `pyyaml`                                                            | agent settings files                   | only needed for the Claude agent                                                                                                                                                              |
 | `jupyter` / `ipykernel`                                           | running the notebook                   | kernel name used: `python3`                                                                                                                                                                 |
@@ -126,14 +126,14 @@ conda create -n pybioinfo -c conda-forge -c bioconda python=3.12 pip jupyter ipy
 conda activate pybioinfo
 
 # Python packages (pip)
-pip install "pyranges<1" pyfaidx biopython pandas numpy matplotlib pillow itables session-info pyyaml
+pip install "pyranges<1" pyfaidx biopython pandas numpy matplotlib pillow logomaker itables session-info pyyaml
 
 # register the Jupyter kernel
 python -m ipykernel install --user --name python3 --display-name pybioinfo
 ```
 
-All Python dependencies can also come from conda (`-c conda-forge -c bioconda pyranges pyfaidx biopython pandas numpy matplotlib pillow itables session-info pyyaml`);
-use one or the other, not both, within the same environment. Check with `python -c "import pyranges, pyfaidx, Bio, itables, session_info"`.
+All Python dependencies can also come from conda (`-c conda-forge -c bioconda pyranges pyfaidx biopython pandas numpy matplotlib pillow logomaker itables session-info pyyaml`);
+use one or the other, not both, within the same environment. Check with `python -c "import pyranges, pyfaidx, Bio, logomaker, itables, session_info"`.
 
 **c) Quarto (only for the final report cell)**
 
@@ -244,8 +244,9 @@ the script if you replace the annotation. It is gitignored along with the rest o
 
 Download the *Mus musculus* PWM collection from [CIS-BP](https://cisbp.ccbr.utoronto.ca/) and unpack it as
 `Data/Mus_musculus_<date>_CISBP/` containing `pwms_all_motifs/<ID>.txt` and `logos_used_motifs/<ID>_fwd.png|_rev.png`.
-The motifs scanned are chosen by CIS-BP matrix ID (e.g. `M03221_3.10`). The agent currently offers `Spic` (`M03221_3.10`),
-`Nfe2l2_1` (`M09222_3.10`), `Nfe2l2_2` (`M10174_3.10`) and `Bach1` (`M10181_3.10`); see the motif table in `SKILL.md` to add others.
+The user names the transcription factors to scan for; each name is looked up in `TF_Information.txt` (`scripts/check_motifs.py`
+does this before the run and lists the matrices, with their logos, for the user to tick, as a toggled list, the ones to scan with). Any factor with a
+matrix in this collection can be scanned for, with more than one matrix each if wanted.
 
 ### 3. Set the local paths
 

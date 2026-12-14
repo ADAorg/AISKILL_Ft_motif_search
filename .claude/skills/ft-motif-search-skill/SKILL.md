@@ -1,6 +1,6 @@
 ---
 name: ft-motif-search-skill
-description: Scan gene promoters of Mus musculus (GRCm39, CIS-BP matrices) only, for transcription factor binding motifs using RSAT matrix-scan, and produce a Quarto HTML report, a site map figure and a hits table packaged as a zip. Other species are not supported. Use this skill whenever the user wants to search for TF motifs or binding sites in mouse promoters, scan promoters with a PWM or position weight matrix, run matrix-scan, look for Spic / Nfe2l2 / Bach1 (or other CIS-BP) motifs in a gene panel, regenerate or update the promoter motif report, or asks anything about the AISKILL_Ft_motif_search promoter motif workflow — even if they only say "run the motif search", "scan these genes", or hand over a gene list and a repo.
+description: Scan gene promoters of Mus musculus (GRCm39, CIS-BP matrices) only, for transcription factor binding motifs using RSAT matrix-scan, and produce a Quarto HTML report, a site map figure and a hits table packaged as a zip. Other species are not supported. Use this skill whenever the user wants to search for TF motifs or binding sites in mouse promoters, scan promoters with a PWM or position weight matrix, run matrix-scan, look for the motifs of any CIS-BP mouse transcription factor (for example Spic, Nfe2l2, Bach1) in a gene panel, regenerate or update the promoter motif report, or asks anything about the AISKILL_Ft_motif_search promoter motif workflow — even if they only say "run the motif search", "scan these genes", or hand over a gene list and a repo.
 model: sonnet
 metadata:
   display-name: "FT Motif Search"
@@ -27,7 +27,7 @@ factor motifs with RSAT matrix-scan, and package a report.
 > notebook are destroyed.
 >
 > The copy in the run directory is not the repository. What may be edited in it
-> is set out in step 7 (the four settings) and in
+> is set out in step 7 (the five settings) and in
 > `references/presentation-changes.md` (the figure).
 >
 > **This skill lives in the repository.** The copy under
@@ -105,8 +105,8 @@ showing the site map) what to do next.
 **Ask with an option box whenever the answer is a choice.** Use the client's
 multiple-choice question tool (`AskUserQuestion` in Claude Code, or the
 equivalent ask-user / input tool in claude.ai). Only fall back to a plain
-numbered list in the message if no such tool is available. Gene symbols are
-free text, so ask for those in a normal message.
+numbered list in the message if no such tool is available. Transcription factor
+names and gene symbols are free text, so ask for those in a normal message.
 
 Steps 1 and 2 need no input; do them first, quietly, reporting only failures.
 
@@ -164,30 +164,25 @@ bioconda ships `rsat-core` for linux-64, linux-aarch64 and osx-64 but **not
 osx-arm64**. On Apple Silicon use `CONDA_SUBDIR=osx-64` or a container, and
 say so rather than letting the install fail opaquely.
 
-### 3. Ask which motifs (option box, multi-select) — then stop
+### 3. Ask which transcription factors, check them, then choose the matrices — then stop
 
-Offer the curated set, which have logos bundled in the CIS-BP folder, as one
-multi-select question with exactly these four options:
+Any factor with a matrix in the CIS-BP *Mus musculus* collection can be scanned
+for. There is no curated list: the user names the factors, as for genes in
+step 4. Never suggest a default set or pre-select; which motifs are scanned is
+the user's scientific choice. Read `references/motif-choice.md` and follow it:
 
-| Option label | Description to show | CIS-BP accession |
-|---|---|---|
-| `Spic` | Spic | M03221_3.10 |
-| `Nfe2l2_1` | Nfe2l2, first matrix | M09222_3.10 |
-| `Nfe2l2_2` | Nfe2l2, second matrix | M10174_3.10 |
-| `Bach1` | Bach1 | M10181_3.10 |
+- **3a.** Ask for the names in a plain message, then run
+  `scripts/check_motifs.py Data/Mus_musculus_*_CISBP --tfs ...`. A name that is
+  not in CIS-BP, or is listed without a matrix, is missing: **stop**, give the
+  UniProt link and close names, and offer replacement names or leaving it out.
+  Never drop a factor silently.
+- **3b.** Show each factor's matrices with their logos and ask which to scan as a
+  toggled list (multi-select). More than one matrix per factor, and more than ten
+  motifs, are both allowed; the reference gives the two notebook-copy insertions
+  they need.
 
-Put the accession in each option's description so the choice is recorded
-unambiguously. Question: *"Which transcription factor motifs should I scan
-for? (choose one or more)"*.
-
-One or several. Do not pre-select, mark one as recommended, or silently
-default to all four — which motifs are scanned is a scientific choice that
-belongs to the user. If they answer with "Other" and name a different CIS-BP
-motif, say it is outside the curated set (no bundled logo) and confirm before
-using it. The notebook copy can only run the four above: it has a colour and a
-logo for exactly those labels, and adding another is not one of the edits step 7
-allows. Say so, and record the request under "For the maintainer" in
-`requested_changes.md`.
+Step 7 writes the result into the notebook copy; the accessions chosen go in
+`analysis.matrices`.
 
 ### 4. Ask for the gene symbols, check them, and stop again
 
@@ -269,6 +264,7 @@ runs/<YYYYMMDD_HHMM>/
 ├── notebook.ipynb                 # a COPY, outputs stripped, rendered here
 ├── notebook_report.html           # the rendered report
 ├── promoters_sequences.fasta
+├── motif_logos/                   # PNG logos shown in step 3b (not part of the zip contract)
 ├── motifs_coordinates_<name>.csv  # hits table
 ├── matrix_scan/
 │   ├── scanmotif_<name>.ft        # raw RSAT output, ';' header intact
@@ -326,23 +322,26 @@ Then edit the copy, only in the cell named below, to carry the user's answers:
 
 | User's answer | Variable | Cell |
 |---|---|---|
+| Transcription factors (step 3a) | `FT_to_check`, a list of CIS-BP `TF_Name` strings | 4 (label `gene_subset`) |
 | Genes (step 4) | `NETWORK_GENES` | 4 (label `gene_subset`) |
 | Promoter length (step 5) | `PROMOTER_UPSTREAM_BP` | 4 (label `gene_subset`) |
 | p-value (step 6) | `PVAL` | 4 (label `gene_subset`) |
-| Motifs (step 3) | `MOTIFS`, a dict `{accession: label}` | 4 (label `gene_subset`) |
+| Matrices not chosen (step 3b) | `matrices_to_remove`, a list of accessions | 7 (label `analysis_setup_summary`) |
 
 Cells are counted from 0 in the notebook's JSON (`genes` in the same cell follows
 `NETWORK_GENES`). Notes on the table:
 
 - `PROMOTER_UPSTREAM_BP` is committed as 5000, not the recommended 2000: always
   set it to the user's answer.
-- `MOTIFS` is committed as a commented-out block in cell 4. Make it a live dict
-  holding exactly the rows the user ticked in step 3, with the accession and
-  label from that table (for example `{"M03221_3.10": "Spic", "M10181_3.10":
-  "Bach1"}`). The labels are used as written: cell 10 holds a colour for exactly
-  `Spic`, `Nfe2l2_1`, `Nfe2l2_2` and `Bach1`. Leave `FT_to_check` alone.
+- `FT_to_check` is committed as `["Spic", "Nfe2l2", "Bach1"]`: always replace it
+  with the factors from step 3, in the canonical spelling `check_motifs.py`
+  returned. Cell 5 turns it into `MOTIFS_to_check` (every CIS-BP matrix of them).
+- `matrices_to_remove` is committed as `['M01570_3.10', 'M10174_3.10']`, the
+  choice made for the original panel: always replace it with the accessions not
+  ticked in step 3b, or `[]`. Cell 7 drops them; colours and the RSAT matrix file
+  follow from what is left. Leave the commented-out `#MOTIFS` block alone.
 
-**Only these four variables may be edited in the copy.** Do not touch
+**Only these five variables may be edited in the copy** (plus the two cell 7 insertions in `references/motif-choice.md`, when needed). Do not touch
 `PROMOTER_DOWNSTREAM_BP`, `MARKOV_ORDER`, `TSS_OFFSET`, the scan parameters or
 any other cell. Figure edits are the one exception, and have their own rules in
 `references/presentation-changes.md`. Do not run the matrix scan from Python
@@ -462,7 +461,7 @@ can fail while exiting 0, gene matching is exact, `-origin end` couples to
 ## Files
 
 Scripts, in `.claude/skills/ft-motif-search-skill/scripts/`: `fetch_genome.sh`,
-`check_genome.py`, `check_genes.py`, `prefilter_gff.py`, `motifscan.py`,
+`check_genome.py`, `check_genes.py`, `check_motifs.py`, `prefilter_gff.py`, `motifscan.py`,
 `runconfig.py` (settable vs locked; writes `run_config.yaml` and `run_log.md`),
 `restyle_sitemap.py` (presentation-only edits to the site map SVG; never touches
 a position), `package_results.py` (the results contract; builds the zip or
@@ -470,8 +469,8 @@ refuses and names what is missing) and `verify_run.py` (runs inside
 `package_results.py`).
 
 References, in `.claude/skills/ft-motif-search-skill/references/`: `settings-and-locks.md`,
-`presentation-changes.md`, `run-records.md`, `genome-setup.md` and
-`things-that-bite.md`, each opened from the step that names it.
+`presentation-changes.md`, `run-records.md`, `genome-setup.md`,
+`motif-choice.md` and `things-that-bite.md`, each opened from the step that names it.
 
 ## Checklist before finishing
 
@@ -488,9 +487,9 @@ that skill's checklist covers the clone and the environment; walk both.
 
 - [ ] `check_genome.py` passed before anything was extracted or scanned — or, if no genome was available, that was said before the run started
 - [ ] `prefilter_gff.py` run after the genome check, and the report's summary names `genomic.refseq_select_mrna.gff` as the annotation read
-- [ ] Motifs, genes, promoter length and p-value each came from the user (steps 3–6) and those exact values reached the notebook copy; every gene miss was resolved by the user — replaced or dropped explicitly, never silently skipped
+- [ ] Transcription factors, matrices, genes, promoter length and p-value each came from the user (steps 3–6) and those exact values reached the notebook copy; every factor or gene miss was resolved by the user — replaced or dropped explicitly, never silently skipped; the matrices came from a toggled list, labels are unique, and the accessions chosen are in `my_settings.yaml`
 - [ ] Promoters handled by the promoter rule: **first extraction** from the genome, committed FASTA ignored; **same-session rescan** reused only with the same genes and window and logged as `reused:<path>`; **genome unavailable** → committed FASTA checked and its reuse disclosed in the answer and in the report
-- [ ] Notebook copied into the run directory with stored outputs stripped, only the four variables edited (plus figure edits under their own rules), executed once by `quarto render` with `FTMOTIF_RESULTS` set and the RSAT environment never on `PATH`; the committed notebook was never rendered in place
+- [ ] Notebook copied into the run directory with stored outputs stripped, only the five variables edited (plus the cell 7 insertions and figure edits, each under its own rules), executed once by `quarto render` with `FTMOTIF_RESULTS` set and the RSAT environment never on `PATH`; the committed notebook was never rendered in place
 - [ ] No locked setting changed or worked around; any request for one was refused with the `runconfig.py` message
 - [ ] Any visual change stayed within `references/presentation-changes.md`: no site position changed, the size-to-significance mapping intact, and for a notebook-copy edit the new cell's actual code (not a description) is in `requested_changes.md`
 - [ ] All outputs written to `runs/<YYYYMMDD_HHMM>/` (or a path outside the repository); `git status` shows the repository unchanged

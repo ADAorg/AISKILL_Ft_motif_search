@@ -60,14 +60,20 @@ for any of them. The repository's own `SKILL.md` is the authority on the exact
 option labels and wording — read it and follow it; the summary below is so that
 none of the four is skipped.
 
-**1. Which motifs.** Several may be chosen. The curated set:
-
-| Label | CIS-BP accession | TF |
-|---|---|---|
-| `Spic` | M03221_3.10 | Spic |
-| `Nfe2l2_1` | M09222_3.10 | Nfe2l2 |
-| `Nfe2l2_2` | M10174_3.10 | Nfe2l2 (second matrix) |
-| `Bach1` | M10181_3.10 | Bach1 |
+**1. Which motifs.** Free text: the user names the transcription factors, as mouse
+symbols written like CIS-BP's `TF_Name` (e.g. Spic, Nfe2l2, Bach1). Any factor
+with a matrix in the CIS-BP *Mus musculus* collection can be scanned for; there is
+no curated list, so do not offer or pre-select any. Run the repository's
+`.claude/skills/ft-motif-search-skill/scripts/check_motifs.py` and, if a name does
+not resolve (not in the table, or in the table with no matrix), stop, show which
+ones with the UniProt link it generates for each and its `did_you_mean` names, and
+ask for replacements, exactly as for genes. Re-check. Then show each factor's
+matrices (length, level, direct or inferred, duplicate flag) with their logos
+and ask which to scan as a toggled list (multi-select, one question per factor with
+several matrices). More than one matrix per factor, and more than ten motifs, are
+allowed: the notebook copy then gets the label and colour insertions in
+`references/motif-choice.md`. A name that is missing can be replaced or left out.
+The repository's `SKILL.md` step 3 has the exact wording.
 
 **2. Which genes.** Free text — a list of gene symbols. Then run the
 repository's `.claude/skills/ft-motif-search-skill/scripts/check_genes.py` and, if any symbol does not resolve,
@@ -188,7 +194,7 @@ setsid nohup bash -c '
   ./bin/micromamba create -y -n rsat -c bioconda -c conda-forge "rsat-core=2026.10.08"
   ./bin/micromamba clean --all -y
   echo "STAGE python start"
-  python3 -m pip install --break-system-packages "pyranges<1" pyfaidx biopython itables session-info pyyaml nbformat nbclient ipykernel jupyter-client cairosvg "quarto-cli==1.11.9"
+  python3 -m pip install --break-system-packages "pyranges<1" pyfaidx biopython logomaker itables session-info pyyaml nbformat nbclient ipykernel jupyter-client cairosvg "quarto-cli==1.11.9"
   echo "STAGE rsat done"
 ' > /home/claude/rsat_install.log 2>&1 &
 export RSAT_ENV=/home/claude/mm/root/envs/rsat
@@ -353,7 +359,7 @@ check and the outputs. Do not duplicate those here — walk that one too.
 - [ ] Genome fetched and verified with `fetch_genome.sh` and `check_genome.py` before any extraction, and the user told the first fetch was running rather than left waiting in silence
 - [ ] `prefilter_gff.py` run after the check (the report names `genomic.refseq_select_mrna.gff` as the annotation read), and the notebook copy edited only as the repository skill's step 7 and `references/presentation-changes.md` allow
 - [ ] Promoters: the first extraction in this session came from the fetched genome; a later rescan reused this session's own FASTA only with the same genes and window, logged as `reused:<path>`; the committed FASTA was used only if the genome could not be fetched, and that was disclosed in the answer and in the report
-- [ ] All four choices taken from the user — motifs, genes, upstream window, p-value — and the window and threshold reported, flagged where not 2 kb and 1e-4
+- [ ] All four choices taken from the user — transcription factors (each name checked with `check_motifs.py`, matrices chosen from a toggled list), genes, upstream window, p-value — and the window and threshold reported, flagged where not 2 kb and 1e-4
 - [ ] Every requested gene present in the scanned set; a missing gene stopped the run rather than being scanned around
 - [ ] Outputs written to `/home/claude/runs/<timestamp>/` (notebook run with `FTMOTIF_RESULTS` set to it), nothing written into the clone
 - [ ] Before each stage the user was told what was starting and whether it takes time; stages that can exceed a minute ran in the background and were checked in rounds of at most 4 minutes, with a message after each round; no single command ran past 300 seconds

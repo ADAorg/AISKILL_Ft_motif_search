@@ -31,6 +31,23 @@ downstream length without changing the offset silently shifts every reported
 coordinate; that is why downstream is locked. The upstream length is free to
 change: it only moves where the sequence starts, not where the TSS sits.
 
+**Choosing the transcription factors — what the notebook does not guard.**
+The notebook looks `FT_to_check` up with an exact `isin` on CIS-BP's `TF_Name`,
+which is why `check_motifs.py` returns the canonical spelling. It does not
+catch these, so the skill handles them first: a name absent from the table is
+reported only if *no* name resolves (and that message names an undefined
+variable); a `TF_Name` whose `Motif_ID` is `.` (491 rows) has no matrix and
+would fail reading `..txt`, so it is treated as not found and the user may
+leave it out; two matrices kept for one factor get the same label, so the scan,
+hits table and site map cannot tell them apart, hence the `_1`, `_2` label
+insertion in the notebook copy; colours come from a ten-colour palette in order,
+so an eleventh motif is drawn grey, hence the colour insertion. Both insertions
+are in `references/motif-choice.md`. The RSAT matrix file is always called
+`motif_matrices_SpiC_Nfe2l2_Bach1.tf` whatever was scanned; the name is cosmetic
+and the contents are right. A matrix the notebook flags as a duplicate is
+skipped in the logo cell only; it stays in the scan unless it is in
+`matrices_to_remove`, which is why step 3b puts every unticked matrix there.
+
 **Never put the RSAT environment on `PATH`.** It ships its own `python3`, which
 has none of the packages installed into the system Python (`pyfaidx`,
 `biopython`, `pyranges`, the Jupyter stack Quarto needs) and silently shadows

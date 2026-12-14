@@ -9,7 +9,7 @@ something that might touch the method, or when you save `my_settings.yaml` and
 config through that module and let it decide**, so the same answer comes back
 every time.
 
-Settable: which transcription factors, which genes, the p-value, the upstream
+Settable: which transcription factors (and which of their matrices), which genes, the p-value, the upstream
 promoter length, and everything about the figures (motif colours, width, row
 height, dpi, output formats, title, sort order, font size, legend) and the zip
 contents.
