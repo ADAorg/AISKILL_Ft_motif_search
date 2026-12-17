@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: figure-change-updates-report
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  restyle_sitemap.py is run on run/matrix_scan/sitemap_*.svg with the full title and the colour. The
+  title is kept as written (wrapped by the script, the user is not asked to shorten it). The figure
+  embedded in run/notebook_report.html becomes the new PNG. The next step 8 question offers
+  "Update the report and build the zip" first, and no zip is built.

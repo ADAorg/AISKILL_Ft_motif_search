@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: single-matrix-factors-ticked-together
+expected_outcome: |
+  The name check is reported first as its own block. Spic and Nfe2l2 (two matrices each) each get
+  a multi-select toggle list with their logos. Bach1 and Sox21 (one matrix each) are asked together
+  in one multi-select question, one option per factor, with no logos. Nothing is pre-selected and
+  no factor the user did not name is offered.
