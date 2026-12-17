@@ -398,7 +398,8 @@ download — neither displays inline, so the PNG is what they see and the SVG
 and PDF are what they keep. The final message shows only the result: the site
 map and the summary. Do not show the motif logos again (not the files in
 `motif_logos/`, not the logo figures in the rendered report or the notebook
-output); they were shown once, in step 3b, for the choice.
+output); they were shown once, in step 3b, for the choice. From `matrix_scan/` hand
+back only the `sitemap_*` files, never the notebook's `motif_logo_*.svg`.
 
 Between the summary and the question, add this note, in these words and no
 others, headed **Things to know about the outputs**:

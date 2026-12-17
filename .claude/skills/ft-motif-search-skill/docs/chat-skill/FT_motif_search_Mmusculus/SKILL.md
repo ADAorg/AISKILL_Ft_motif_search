@@ -352,7 +352,18 @@ clone again, and redo the run.
 
 After the render, follow step 8 of the repository skill: the site map PNG (no
 motif logos), the SVG and PDF as files, then its single-select question, asked
-again after every change. Its figure-change rules, in short:
+again after every change.
+
+**Logos appear once, in step 3b.** The final message shows only the result: the
+site map, the summary and the outputs note. Do not show the motif logos again
+(not the files in `motif_logos/`, not the logo figures in the rendered report or
+the notebook output). Never attach or present `motif_logos/`, or the notebook's
+`matrix_scan/motif_logo_*.svg`, as a result: from `matrix_scan/` hand back only
+the `sitemap_*` files. The report keeps the notebook's own logo figures, which
+cannot be removed without changing the notebook: if the report comes up, say so
+in one line and do not show them separately.
+
+Step 8's figure-change rules, in short:
 
 - `restyle_sitemap.py` gets the SVG in `matrix_scan/`, never the copy in
   `results_report/`. A `WARN` in its output means the report still shows the old

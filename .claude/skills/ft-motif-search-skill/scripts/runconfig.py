@@ -117,7 +117,7 @@ SETTABLE_DEFAULTS: dict = {
     "output": {
         "zip_name": None,          # default: motif_scan_<timestamp>.zip
         "include_raw_ft": True,
-        "include_logos": True,
+        "include_logos": True,     # unused: read by nothing; logos are never zipped (kept so saved settings still load)
     },
 }
 
