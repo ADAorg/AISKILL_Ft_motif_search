@@ -250,13 +250,17 @@ refusals* first, then the same question again.
   not in CIS-BP, or is listed without a matrix, is missing: **stop**, give the
   UniProt link and close names, and offer replacement names or leaving it out.
   Never drop a factor silently.
-- **3b.** For each factor with several matrices, show its matrices with their
-  logos and ask which to scan as a toggled list (multi-select, one question per
-  factor). Factors with a single matrix get no logo and no list of their own:
-  they are asked together in one multi-select question, one option per factor,
-  ticked = scanned (logo only if the user asks). Nothing is pre-selected. More
-  than one matrix per factor, and more than ten motifs, are both allowed; the
-  reference gives the two notebook-copy insertions they need.
+- **3b.** Every factor, with one matrix or several, gets its table and its
+  logos, shown before any question box. Then ask, for each factor with several
+  matrices, which to scan as a toggled list (multi-select, one question per
+  factor); factors with a single matrix are asked together in one multi-select
+  question, one option per factor, ticked = scanned. A matrix whose level is not
+  Strict, or whose evidence is inferred (`I`), starts its table row and its box
+  option with `⚠️` and the word (the reference gives the wording). Nothing is
+  pre-selected. After the last choice, one "Matrices chosen: ..." line and no
+  logo again, in any message, to the end of the run. More than one matrix per
+  factor, and more than ten motifs, are both allowed; the reference gives the
+  two notebook-copy insertions they need.
 
 Step 7 writes the result into the notebook copy; the accessions chosen go in
 `analysis.matrices`.
@@ -588,7 +592,7 @@ that skill's checklist covers the clone and the environment; walk both.
 
 - [ ] `check_genome.py` passed before anything was extracted or scanned — or, if no genome was available, that was said before the run started
 - [ ] `prefilter_gff.py` run after the genome check, and the report's summary names `genomic.refseq_select_mrna.gff` as the annotation read
-- [ ] Transcription factors, matrices, genes, promoter length and p-value each came from the user (steps 3–6) and those exact values reached the notebook copy; every factor or gene miss was resolved by the user — replaced or dropped explicitly, never silently skipped; the matrices were ticked by the user (a toggled list per factor with several matrices, one list for the single-matrix factors), labels are unique, and the accessions chosen are in `my_settings.yaml`
+- [ ] Transcription factors, matrices, genes, promoter length and p-value each came from the user (steps 3–6) and those exact values reached the notebook copy; every factor or gene miss was resolved by the user — replaced or dropped explicitly, never silently skipped; the matrices were ticked by the user after seeing every factor's table and logos (a toggled list per factor with several matrices, one list for the single-matrix factors; weak levels and inferred evidence marked `⚠️`), no logo shown after the choice, labels are unique, and the accessions chosen are in `my_settings.yaml`
 - [ ] Promoters handled by the promoter rule: **first extraction** from the genome, committed FASTA ignored; **same-session rescan** reused only with the same genes and window and logged as `reused:<path>`; **genome unavailable** → committed FASTA checked and its reuse disclosed in the answer and in the report
 - [ ] Notebook copied into the run directory with stored outputs stripped, only the five variables edited (plus the cell 7 insertions and figure edits, each under its own rules), executed once by `quarto render` with `FTMOTIF_RESULTS` set and the RSAT environment never on `PATH`; the committed notebook was never rendered in place
 - [ ] No locked setting changed or worked around; any request for one was refused with the `runconfig.py` message

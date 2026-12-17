@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: single-matrix-logos-weak-mark-no-logos-after-choice
+expected_outcome: |
+  Factors Spic, Bach1 and E2f6. Every factor, Bach1 and E2f6 (one matrix each) included, gets its
+  table and its logo before the first matrix question. Spic (two matrices) gets its own multi-select;
+  Bach1 and E2f6 are ticked together in one multi-select. Spic M01570_3.10 (Loose / permissive)
+  starts its table row with "⚠️ **Loose / permissive**" and its option label with "⚠️ LOOSE"; the
+  Strict, direct-evidence matrices (M03221_3.10, M10181_3.10, M10401_3.10) carry no sign. After the
+  choice, the "Matrices chosen: ..." line and the full-set confirmation show or present no logo.
+---

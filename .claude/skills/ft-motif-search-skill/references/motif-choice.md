@@ -53,18 +53,38 @@ genes).
 
 ## 3b. Choose the matrices, and stop again
 
-Show, for each factor with **several** matrices, what the check returned: a short
-table (accession, length, level, `D`/`I`, type and source, duplicate flag) and the
-sequence logos. Make the source a link to its study (`source_url`, a PubMed page,
-for example [Jolma 2013](https://pubmed.ncbi.nlm.nih.gov/23332764/)); CIS-BP itself
-has no page that can be linked per factor or matrix. A factor with a single matrix gets no table and no logo here: its
-details go in the description of its option below, and its logo is shown only if
-the user asks. Draw the logos with the same command plus
-`--logos runs/<YYYYMMDD_HHMM>/motif_logos` and display the PNGs in the chat; if
-the script says it could not draw them (logomaker missing), say so and carry on
-with the table, since the report will contain the logos anyway. Point out,
-without deciding for the user, a matrix that is Loose / permissive, inferred
-(`I`), or a duplicate of another.
+Show, for **every** factor, whether it has one matrix or several, what the check
+returned: a short table (accession, length, level, `D`/`I`, type and source,
+duplicate flag) and the sequence logos, all **before** the first question box,
+so the user decides with everything in view. A factor with a single matrix gets
+the same table and logo as the others. Make the source a link to its study
+(`source_url`, a PubMed page, for example
+[Jolma 2013](https://pubmed.ncbi.nlm.nih.gov/23332764/)); CIS-BP itself has no
+page that can be linked per factor or matrix. Draw the logos with the same
+command plus `--logos runs/<YYYYMMDD_HHMM>/motif_logos` and display the PNGs in
+the chat; if the script says it could not draw them (logomaker missing), say so
+and carry on with the table, since the report will contain the logos anyway.
+Point out, without deciding for the user, a matrix that is a duplicate of
+another.
+
+**Weak matrices are marked at the start of their line.** `check_motifs.py` gives
+three levels (`Loose / permissive`, `Moderate`, `Strict / well-conserved`) and
+two evidence values (`D` direct, `I` inferred from a homologous factor). Only
+`Strict / well-conserved` with `D` is unmarked. Any other matrix starts its line
+with `⚠️` and the word, before anything else, in the table and in the question
+option:
+
+| Matrix is | Table row starts with | Option label starts with |
+|---|---|---|
+| `Loose / permissive` | `⚠️ **Loose / permissive**` | `⚠️ LOOSE` |
+| `Moderate` | `⚠️ **Moderate**` | `⚠️ MODERATE` |
+| inferred (`I`) | `⚠️ **Inferred**` | `⚠️ INFERRED` |
+
+A matrix that is both gets both words after one sign (`⚠️ **Loose / permissive,
+Inferred**`; `⚠️ LOOSE, INFERRED`). The label then goes on as usual, for example
+`⚠️ LOOSE · Spic (M01570_3.10)`. Question labels are plain text, so the word is
+in capitals there instead of bold. The rest of the row and the description stay
+as they are.
 
 Then ask for the matrices as a **toggled list**: multi-select questions in one
 `AskUserQuestion` call (or the client's equivalent), nothing pre-selected, one
@@ -79,8 +99,8 @@ duplicate flag in the description.
   scan."* One option per factor, labelled `<factor> (<accession>)`, with length,
   level, `D`/`I` and duplicate flag in the description. Ticked = scanned,
   unticked = left out; nothing is pre-selected. More than four such factors are
-  split over consecutive questions (`One matrix 1/2`, `One matrix 2/2`). Show a
-  logo only if the user asks.
+  split over consecutive questions (`One matrix 1/2`, `One matrix 2/2`). Their
+  tables and logos were shown above, before the box.
 - A call holds four questions; ask further calls in a row for more. It is one
   gate: wait for all the answers before going on.
 - A factor with nothing ticked is left out; say so in the answer and log it as
@@ -101,13 +121,16 @@ ask a single-select question: `Scan all <N> (extra colours are added)` / `Keep
 ten — I will choose`. Colours get harder to tell apart as the number grows;
 there is no upper limit. Do not argue with the choice.
 
-**After the choice, show no logos.** The logos belong to the choice and are shown
-only in 3b, where every matrix is still a candidate. Once the user has ticked,
-confirm with one text line (for example *"Running now: Nfe2l2_1 (M09222_3.10),
-Nfe2l2_2 (M10174_3.10), Bach1 (M10181_3.10)"*) listing only the ticked matrices,
-and nothing else. Do not display the files in `motif_logos/` again: they include
-the matrices the user did not tick. If you show any logo after the choice, it is
-one of the ticked matrices only; the text line alone is enough.
+**After the choice, show no logos, in any message, until the end of the run.**
+The logos belong to the choice and are shown only in 3b, before the question,
+where every matrix is still a candidate. Once the user has ticked (after the
+last 3b answer, the more-than-ten question included), confirm with one text line
+(for example *"Matrices chosen: Nfe2l2_1 (M09222_3.10), Nfe2l2_2 (M10174_3.10),
+Bach1 (M10181_3.10)"*) listing only the ticked matrices, and nothing else; the
+scan does not run yet (genes, window and p-value come next). Do not display,
+attach or present any logo after that, from `motif_logos/` or anywhere else:
+not with this line, not with the full-set confirmation before the run, not
+with the site map.
 
 ## What step 7 writes into the notebook copy
 

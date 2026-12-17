@@ -139,7 +139,9 @@ organism, orthologues, other matrices, genomes or scanners gets the refusal of
 
 **Every question goes in a question box** (`AskUserQuestion`, or the client's
 equivalent), **including the transcription-factor and gene names** (this
-overrides the repository's "normal message" line). A plain message ends your
+overrides the repository's "normal message" line). **The one exception is the
+matrix choice of step 3b**, which ends the turn on purpose (see *Showing the
+logos* below). A plain message ends your
 turn and stalls the background RSAT install and genome fetch, which run only
 while you stay in tool calls. The box's "Other" field takes the typed names.
 Never offer factor or gene names as answer options: which ones to scan is the
@@ -165,20 +167,40 @@ Reminders, so nothing is skipped (the details are in the repository skill):
 
 1. **Transcription factors** — `check_motifs.py`, its result first as its own
    block (`⚠️` lines, or "No problems found with the names you gave."); a missing
-   name is replaced or left out. Then step 3b: a toggled list with logos for each
-   factor with several matrices; all single-matrix factors together in one
-   multi-select, no logos unless asked; nothing pre-selected; afterwards one
-   "Running now: ..." line and no logos.
+   name is replaced or left out. Then step 3b: **every** factor, single-matrix
+   ones included, gets its table and its logos before the choice; a matrix that
+   is not Strict, or is inferred (`I`), starts its line with `⚠️` and the word
+   (`references/motif-choice.md` has the wording); nothing pre-selected;
+   afterwards one "Matrices chosen: ..." line and **no logo again, in any
+   message, to the end of the chat**.
 
    **Showing the logos.** Draw them with the same `check_motifs.py` command plus
    `--logos /home/claude/runs/<timestamp>/motif_logos` (create the run directory
    now; wait for `STAGE logos ready` in `rsat_install.log` if it is not there yet).
-   Then put each logo of a factor with several matrices **on screen** with the
-   client's file-presenting tool (for example `present_files`), the same way as
-   the site map PNG, in the message with that factor's table and before the
-   question box. Writing that the logos "follow" shows nothing: the user sees an
-   image only when the file is presented. If the script says it could not draw
-   them, say so in one line and go on with the table.
+   Then put each logo **on screen** with the client's file-presenting tool (for
+   example `present_files`), every factor's, single-matrix factors included, in
+   the message with that factor's table. Writing that the logos "follow" shows
+   nothing: the user sees an image only when the file is presented. If the
+   script says it could not draw them, say so in one line and go on with the
+   table.
+
+   **The turn ends with the matrix choice.** In a test run the logos presented
+   in 3b came back under the line after the choice, under the full-set
+   confirmation and next to the site map, with no new presenting call: the
+   client appears to show the files presented in a turn under the newest
+   message of that turn, and the boxes keep you in one turn. So in
+   3b, after the tables and logos, do **not** use a question box: end the turn
+   with a plain message that asks for the choice as a numbered list, in the
+   same order and with the same wording as the repository's boxes (one block
+   per factor with several matrices, then one block *"These factors have one
+   matrix each. Tick the ones to scan."* for the single-matrix factors, every
+   matrix line with its `⚠️` mark when it has one), and ask the user to reply
+   with the numbers to scan. Nothing is pre-selected. The background jobs pause
+   while the user answers; that is accepted. In the next turn, check the jobs'
+   logs, give the "Matrices chosen: ..." line (no logo, nothing presented), and
+   go on with the gene box. Present nothing from `motif_logos/` in any later
+   turn. A more-than-ten question comes after the numbers, in a box, without
+   logos.
 2. **Genes** — `check_genes.py`; a missing symbol stops the run until the user
    replaces it or drops it explicitly.
 3. **Promoter window** — option box `1 kb` / `2 kb (Recommended)` / `5 kb`.
@@ -480,7 +502,8 @@ check and the outputs. Do not duplicate those here — walk that one too.
 - [ ] The RSAT environment was never put on `PATH` or activated; `python3 -m pip` and `python3` were used throughout
 - [ ] Genome fetched and verified with `fetch_genome.sh` and `check_genome.py` before any extraction, and the user told the first fetch was running rather than left waiting in silence
 - [ ] `prefilter_gff.py` run after the check (the report names `genomic.refseq_select_mrna.gff` as the annotation read), and the notebook copy edited only as the repository skill's step 7 and `references/presentation-changes.md` allow
-- [ ] Every question, the transcription-factor and gene names included, was asked in a question box, and no factor or gene names were offered as answer options
+- [ ] Every question, the transcription-factor and gene names included, was asked in a question box, except the step 3b matrix choice, and no factor or gene names were offered as answer options
+- [ ] Step 3b: every factor's table and logos (single-matrix factors included) shown before the choice, weak or inferred matrices marked `⚠️` at the start of their line, the choice asked as a numbered list that ended the turn, and no logo presented or shown in any later message
 - [ ] Outputs written to `/home/claude/runs/<timestamp>/` (notebook run with `FTMOTIF_RESULTS` set to it), nothing written into the clone
 - [ ] Before each stage, including the render, the user was told in one line what was starting and roughly how long; stages that can exceed a minute (the render too) ran in the background and were checked in rounds of at most 4 minutes, with a message after each round; no single command ran past 300 seconds
 - [ ] The render ran detached with `FTMOTIF_RESULTS` and `FTMOTIF_PROJECT` set; if the clone changed it was discarded and cloned again, not repaired with git
