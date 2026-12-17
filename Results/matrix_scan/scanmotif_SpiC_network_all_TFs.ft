@@ -1,10 +1,10 @@
-; matrix-scan  -v 1 -i /tmp/tmp4iofs3ug/promoters.fasta -seq_format fasta -m /tmp/tmp4iofs3ug/matrices.tf -matrix_format transfac -bgfile /tmp/tmp4iofs3ug/bg.tab -bg_pseudo 0.01 -pseudo 1 -2str -origin end -n score -return limits -return sites -return pval -uth pval 0.0001 -o /srv/ext_home/ssalazar/projects/GIMM_projects/AISKILL_Ft_motif_search/Results/matrix_scan/scanmotif_SpiC_network_all_TFs.ft
+; matrix-scan  -v 1 -i /tmp/tmptpfc5p7t/promoters.fasta -seq_format fasta -m /tmp/tmptpfc5p7t/matrices.tf -matrix_format transfac -bgfile /tmp/tmptpfc5p7t/bg.tab -bg_pseudo 0.01 -pseudo 1 -2str -origin end -n score -return limits -return sites -return pval -uth pval 0.0001 -o /srv/ext_home/ssalazar/projects/GIMM_projects/AISKILL_Ft_motif_search/Results/matrix_scan/scanmotif_SpiC_network_all_TFs.ft
 ; Slow counting mode            
 ; Input files
-;	input	/tmp/tmp4iofs3ug/promoters.fasta
-;	bg	/tmp/tmp4iofs3ug/bg.tab
+;	input	/tmp/tmptpfc5p7t/promoters.fasta
+;	bg	/tmp/tmptpfc5p7t/bg.tab
 ; Matrix files
-;	matrix 1	/tmp/tmp4iofs3ug/matrices.tf
+;	matrix 1	/tmp/tmptpfc5p7t/matrices.tf
 ; Sequence format      	fasta
 ; Output files
 ;	output	/srv/ext_home/ssalazar/projects/GIMM_projects/AISKILL_Ft_motif_search/Results/matrix_scan/scanmotif_SpiC_network_all_TFs.ft
@@ -218,10 +218,10 @@
 ;	3	Sox21          	33	384282
 ;		TOTAL          	134	1152328
 ; Host name	qds
-; Job started	2026-12-17.103204
-; Job done	2026-12-17.103258
-; Seconds	54.33
-;	user	54.33
-;	system	0
+; Job started	2026-12-17.133256
+; Job done	2026-12-17.133351
+; Seconds	55.76
+;	user	55.76
+;	system	0.01
 ;	cuser	0
 ;	csystem	0
