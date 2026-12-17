@@ -76,7 +76,9 @@ matrices (length, level, direct or inferred, duplicate flag) with their logos
 and ask which to scan as a toggled list (multi-select, one question per factor with
 several matrices). More than one matrix per factor, and more than ten motifs, are
 allowed: the notebook copy then gets the label and colour insertions in
-`references/motif-choice.md`. A name that is missing can be replaced or left out.
+`references/motif-choice.md`. Logos are shown once, for the choice: after the
+user has chosen, confirm with a single "Running now: ..." line naming only the
+ticked matrices and show no logos (never the excluded matrix). A name that is missing can be replaced or left out.
 The repository's `SKILL.md` step 3 has the exact wording.
 
 **2. Which genes.** Free text — a list of gene symbols. Then run the
@@ -325,7 +327,7 @@ If the clone does change, do not repair it with `git checkout`, `restore`,
 clone again, and redo the run.
 
 After the render, follow step 8 of the repository skill: show the site map PNG
-and hand back the SVG and PDF, then ask its single-select question (`Build the
+(the result only, no motif logos) and hand back the SVG and PDF, then ask its single-select question (`Build the
 zip`, `Change how the figure looks`, `No, the image is enough`) and repeat it
 after every change. **Do not build the zip on your own.** Build it only after
 the user chooses `Build the zip`, last, from the final state, and rebuild it if

@@ -81,6 +81,14 @@ ask a single-select question: `Scan all <N> (extra colours are added)` / `Keep
 ten — I will choose`. Colours get harder to tell apart as the number grows;
 there is no upper limit. Do not argue with the choice.
 
+**After the choice, show no logos.** The logos belong to the choice and are shown
+only in 3b, where every matrix is still a candidate. Once the user has ticked,
+confirm with one text line (for example *"Running now: Nfe2l2_1 (M09222_3.10),
+Nfe2l2_2 (M10174_3.10), Bach1 (M10181_3.10)"*) listing only the ticked matrices,
+and nothing else. Do not display the files in `motif_logos/` again: they include
+the matrices the user did not tick. If you show any logo after the choice, it is
+one of the ticked matrices only; the text line alone is enough.
+
 ## What step 7 writes into the notebook copy
 
 Cell 4: `FT_to_check` (the factors that have at least one ticked matrix).

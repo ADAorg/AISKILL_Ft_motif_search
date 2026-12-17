@@ -384,7 +384,10 @@ a short summary underneath: motifs scanned, number of promoters, number of
 sites per motif, the promoter window, the p-value, and any genes with no
 site. Also hand back the site map **SVG and PDF** as files the user can
 download — neither displays inline, so the PNG is what they see and the SVG
-and PDF are what they keep.
+and PDF are what they keep. The final message shows only the result: the site
+map and the summary. Do not show the motif logos again (not the files in
+`motif_logos/`, not the logo figures in the rendered report or the notebook
+output); they were shown once, in step 3b, for the choice.
 
 Then ask one single-select question: *"What would you like to do next?"*
 
