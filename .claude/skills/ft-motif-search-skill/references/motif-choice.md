@@ -64,8 +64,9 @@ page that can be linked per factor or matrix. Draw the logos with the same
 command plus `--logos runs/<YYYYMMDD_HHMM>/motif_logos` and display the PNGs in
 the chat; if the script says it could not draw them (logomaker missing), say so
 and carry on with the table, since the report will contain the logos anyway.
-Point out, without deciding for the user, a matrix that is a duplicate of
-another.
+Every matrix has its logo, a duplicate included, so the user can compare it
+with the matrix it repeats. Point out, without deciding for the user, a matrix
+that is a duplicate of another.
 
 **Weak matrices are marked at the start of their line.** `check_motifs.py` gives
 three levels (`Loose / permissive`, `Moderate`, `Strict / well-conserved`) and

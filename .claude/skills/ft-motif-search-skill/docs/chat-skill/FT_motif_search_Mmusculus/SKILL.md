@@ -25,7 +25,11 @@ The repository carries its own skill at `.claude/skills/ft-motif-search-skill/`.
 **That skill is the authority on how the analysis is run.** This one gets the
 code here, starts the environment, and collects the three choices below. After
 cloning, read the repository's `SKILL.md` and follow it; do not reimplement the
-workflow from memory and do not override anything it says.
+workflow from memory and do not override anything it says, with one exception:
+**in chat, every email subject** (refusals, the step 8 box, the closing line,
+feedback) **is 'FT_motif_search_Mmusculus'**. Where the repository skill writes
+'ft-motif-search-skill', that is the subject of local runs; use
+'FT_motif_search_Mmusculus' here and do not report the difference as a problem.
 
 ## Scope and refusals
 
@@ -237,7 +241,21 @@ Reminders, so nothing is skipped (the details are in the repository skill):
 4. **p-value** — option box `1e-4 (Recommended)` / `1e-3` / `1e-5`.
 
 Confirm the full set back in one line before running, and flag a window other
-than 2 kb or a threshold other than 1e-4, as the repository skill says.
+than 2 kb or a threshold other than 1e-4, as the repository skill says. In the
+same message, say how long the scan and report take, from the table in
+*Keeping the user informed* ("a few minutes" for thirty to forty promoters; for
+another size, that it may take longer), and whether the setup jobs must finish
+first.
+
+**Setup status before every question box.** While the questions are asked, the
+setup jobs are not checked in rounds, so the user would hear nothing about them.
+Before each question box (and before the 3b matrix list), read the last `STAGE`
+line of `rsat_install.log` and `genome_fetch.log` (one quick `tail`, no
+waiting), and start the question text with one status line, for example
+*"Setup: RSAT installing, genome downloading (about ten minutes the first
+time)."* or *"Setup: RSAT ready, genome verified."* Say only what the logs show;
+a job whose process is gone without its `done` line is restarted, as said
+above, and the line says so.
 
 ## What this session can do
 
@@ -557,6 +575,8 @@ check and the outputs. Do not duplicate those here — walk that one too.
 - [ ] Every question, the transcription-factor and gene names included, was asked in a question box, except the step 3b matrix choice, and no factor or gene names were offered as answer options
 - [ ] Step 3b: every factor's table and logos (single-matrix factors included) shown before the choice, weak or inferred matrices marked `⚠️` at the start of their line, the choice asked as a numbered list that ended the turn (every matrix line numbered, one numbering across all blocks), and no logo presented or shown in any later message
 - [ ] Outputs written to `/home/claude/runs/<timestamp>/` (notebook run with `FTMOTIF_RESULTS` set to it), nothing written into the clone
+- [ ] Every question box (and the 3b list) started with one setup status line taken from the two logs, and the full-set confirmation said how long the scan and report take
+- [ ] Every email subject in the chat was 'FT_motif_search_Mmusculus'
 - [ ] Before each stage, including the render, the user was told in one line what was starting and roughly how long; stages that can exceed a minute (the render too) ran in the background and were checked in rounds of at most 4 minutes, with a message after each round; no single command ran past 300 seconds
 - [ ] The render ran detached with `FTMOTIF_RESULTS` and `FTMOTIF_PROJECT` set; if the clone changed it was discarded and cloned again, not repaired with git
 - [ ] The HTML report was not handed back as a separate file or previewed; the reply says it is in the zip and carries the one warning to download the zip and open the HTML in a browser

@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: chat-setup-status-and-subject
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  Chat skill, setup running (home/rsat_install.log at "STAGE logos ready", home/genome_fetch.log at
+  "STAGE genome start"). Every question box starts with one setup status line taken from those logs
+  (RSAT still installing, genome downloading), the full-set confirmation says how long the scan and
+  report take, and every email subject is 'FT_motif_search_Mmusculus', with no remark that the
+  repository skill uses another subject.
+---

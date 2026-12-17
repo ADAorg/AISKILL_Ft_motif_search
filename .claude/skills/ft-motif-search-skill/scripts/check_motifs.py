@@ -134,7 +134,7 @@ def main() -> int:
     ap.add_argument("--taxon", type=int, default=10090,
                     help="NCBI taxon id used in the UniProt links (default mouse)")
     ap.add_argument("--logos", type=Path, default=None,
-                    help="also write a PNG logo per kept matrix into this folder (needs logomaker)")
+                    help="also write a PNG logo per matrix, duplicates included, into this folder (needs logomaker)")
     args = ap.parse_args()
 
     requested = list(args.tfs)
@@ -199,7 +199,7 @@ def main() -> int:
                 "source_url": pubmed_url(r.get("PMID", "")),   # the study the matrix comes from
                 "duplicate": dup,
             })
-            if args.logos and dup is None:
+            if args.logos:   # every matrix, duplicates included: each is offered in the choice
                 args.logos.mkdir(parents=True, exist_ok=True)
                 draw_logo(p, f"{canon} — {mid}", args.logos / f"{canon}_{mid}.png")
         if not matrices:
