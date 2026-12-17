@@ -5,7 +5,7 @@ model: sonnet
 metadata:
   display-name: "FT_motif_search_Mmusculus"
   version: "1.0.0"
-  updated: "2026-12-14"
+  updated: "2026-12-17"
   repository: "https://github.com/ADAorg/AISKILL_Ft_motif_search"
   companion: "ft-motif-search-skill, which lives inside the repository"
 ---
@@ -95,93 +95,48 @@ factors, and the motifs (matrices) are ticked afterwards.
 
 ## Ask for four things, in this order
 
-Ask for each **separately, and wait** for the answer before asking the next.
-Ask every one in a question box (`AskUserQuestion`, or the client's equivalent),
-**including the transcription-factor and gene names**. The box's "Other" field
-takes the typed names. Never offer factor or gene names as options, not even
-as examples, because which ones to scan is the user's choice. The box still needs
-two options, so use these two, which name nothing: `I'll type them in Other`
-(*Type the names, separated by commas or spaces*) and `How should I write
-them?` (*Explains the name format*). If the second is chosen, say in one or two
-lines how to write them (mouse symbols, as CIS-BP writes TF names / as MGI writes
-gene symbols; case does not matter), with no example names, and ask the box
-again. A plain message would
-end your turn and stall the background RSAT install and genome fetch, which keep
-running only while you stay in tool calls. This overrides the repository
-`SKILL.md` line that asks for names in a normal message. If no question tool is
-available, fall back to a plain message or a short numbered list. Do not bundle them into one question, and do not assume a default
-for any of them. The repository's own `SKILL.md` is the authority on the exact
-option labels and wording — read it and follow it; the summary below is so that
-none of the four is skipped.
+The four questions are steps 3 to 6 of the repository's `SKILL.md`; it is the
+authority on their wording, options, checks and stops, so follow it there. Ask
+each **separately, and wait** for the answer; assume no default. One rule is
+different here:
 
-**1. Which transcription factors.** Free text: the user names the transcription factors, as mouse
-symbols written like CIS-BP's `TF_Name` (no example names in the question). Any factor
-with a matrix in the CIS-BP *Mus musculus* collection can be scanned for; there is
-no curated list, so do not offer or pre-select any. Run the repository's
-`.claude/skills/ft-motif-search-skill/scripts/check_motifs.py`. Report its result
-first, as a separate block before the matrix list: one line per problem, each
-starting with `⚠️` (also when there is only one), or the single line "No problems
-found with the names you gave." when there are none, so the user can see the check
-ran. If a name does not resolve (not in the table, or in the table with no
-matrix), the lines carry the UniProt link it generates for each and its
-`did_you_mean` names; stop and ask for replacements, exactly as for genes.
-Re-check and show the block again. Then, for each factor with several
-matrices, show its matrices (length, level, direct or inferred, duplicate flag)
-with their logos and ask which to scan as a toggled list (multi-select, one
-question per factor). More than one matrix per factor, and more than ten motifs, are
-allowed: the notebook copy then gets the label and colour insertions in
-`references/motif-choice.md`. Logos are shown once, for the choice: after the
-user has chosen, confirm with a single "Running now: ..." line naming only the
-ticked matrices and show no logos (never the excluded matrix). A factor with
-only **one** matrix gets no logo and no list of its own: all such factors go in
-one multi-select question, one option per factor, ticked = scanned, unticked =
-left out, nothing pre-selected (more than four are split over consecutive
-questions). Show a logo only if the user asks. A name that is missing can be replaced or left out.
-The repository's `SKILL.md` step 3 has the exact wording.
+**Every question goes in a question box** (`AskUserQuestion`, or the client's
+equivalent), **including the transcription-factor and gene names** (this
+overrides the repository's "normal message" line). A plain message ends your
+turn and stalls the background RSAT install and genome fetch, which run only
+while you stay in tool calls. The box's "Other" field takes the typed names.
+Never offer factor or gene names as options or examples: which ones to scan is
+the user's choice. The box needs two options, so use these, which name nothing:
+`I'll type them in Other` (*Type the names, separated by commas or spaces*) and
+`How should I write them?` (*Explains the name format*). If the second is chosen,
+say in one or two lines how to write them (mouse symbols, as CIS-BP writes TF
+names / as MGI writes gene symbols; case does not matter), with no example names,
+and ask the box again. Without a question tool, fall back to a plain message.
 
-**2. Which genes.** Free text — a list of gene symbols. Then run the
-repository's `.claude/skills/ft-motif-search-skill/scripts/check_genes.py` and, if any symbol does not resolve,
-stop, show which ones with the UniProt link it generates for each, and ask for
-replacements. Re-check. Never drop a gene silently and never proceed past a
-miss without asking.
+Reminders, so nothing is skipped (the details are in the repository skill):
 
-**3. How far upstream the promoter extends.** Offer `1 kb`, `2 kb (Recommended)`
-and `5 kb`, plus the option to type another distance. Any
-length from 1,000 bp up is allowed and there is no upper limit; under 1 kb is
-rejected. Only the upstream length is settable — the 200 bp downstream of the
-TSS is locked, because it sets the TSS offset under `-origin end`. Do not
-refuse or argue with a long window: for one well beyond 5 kb, say once that it
-reaches into neighbouring genes and increasingly describes bulk genomic DNA
-rather than a promoter, then run it as asked.
+1. **Transcription factors** — `check_motifs.py`, its result first as its own
+   block (`⚠️` lines, or "No problems found with the names you gave."); a missing
+   name is replaced or left out. Then step 3b: a toggled list with logos for each
+   factor with several matrices; all single-matrix factors together in one
+   multi-select, no logos unless asked; nothing pre-selected; afterwards one
+   "Running now: ..." line and no logos.
+2. **Genes** — `check_genes.py`; a missing symbol stops the run until the user
+   replaces it or drops it explicitly.
+3. **Promoter window** — option box `1 kb` / `2 kb (Recommended)` / `5 kb`.
+4. **p-value** — option box `1e-4 (Recommended)` / `1e-3` / `1e-5`.
 
-**4. Which p-value threshold.** Offer `1e-4` (the published default), `1e-5`
-(stricter, fewer sites) and `1e-3` (more permissive), plus the option to type
-another. Say which is the default rather than silently applying it.
-
-Only after all four are settled should the scan start. Confirm the full set
-back to the user in one line before running. Say in the answer and in the report
-which window and threshold were used, and flag either when it is not 2 kb or
-1e-4: the Markov background is estimated from the promoters actually scanned,
-so both change what the results mean and neither is directly comparable with
-the published analysis.
+Confirm the full set back in one line before running, and flag a window other
+than 2 kb or a threshold other than 1e-4, as the repository skill says.
 
 ## What this session can do
 
-This session's network reaches GitHub, conda/bioconda and PyPI. It does **not**
-reach NCBI, and it does not need to: the reference genome and its GFF3
-annotation are attached to the repository as a GitHub release, and
-`release-assets.githubusercontent.com` is reachable. `fetch_genome.sh` fetches
-them, verifies them against the published checksums, and leaves them bgzipped.
-
-So **the full analysis runs here**, including promoter extraction for genes that
-have never been scanned before. The only cost is the first fetch: roughly
-900 MB and about ten minutes the first time, once per session; much less if the
-genome is already in place or the download is quick. Tell the user it is running
-rather than going quiet.
-
-Do not substitute a different genome, a different annotation source, or
-sequences obtained some other way. If the release cannot be reached, say so and
-stop.
+This session's network reaches GitHub, conda/bioconda and PyPI, but **not**
+NCBI. It does not need to: the genome and its GFF3 annotation are a GitHub
+release of the repository, fetched and verified in step 3b. So **the full
+analysis runs here**, including promoter extraction for new genes. Do not
+substitute a different genome, annotation source or sequences obtained some
+other way. If the release cannot be reached, say so and stop.
 
 ## Keeping the user informed
 
@@ -271,31 +226,12 @@ setsid nohup bash -c '
 export RSAT_ENV=/home/claude/mm/root/envs/rsat
 ```
 
-A few minutes; the user hears about it from the messages described under
-*Keeping the user informed*.
-
-The pin matters twice over. It skips a fresh dependency solve, and it makes every
-session install the same RSAT; the committed scan was reproduced exactly on
-`2026.10.08`. Change the pin deliberately, and re-check that the scan still
-reproduces, not as a side effect of an install. The pinned versions
-(micromamba 2.0.5, rsat-core 2026.10.08, quarto-cli 1.11.9) were verified
-together on 2026-12-14; if any of them is changed, re-check all three together. The `clean` at the end returns
-the package cache's disk space.
-
-`biopython` is not optional: `pyfaidx` refuses to open a bgzipped FASTA without
-it, raising *BioPython >= 1.73 must be installed to read block gzip files*, and
-the genome is bgzipped. It is installed by the job above, before any extraction.
-
-Quarto comes from PyPI (`quarto-cli`, pinned to `1.11.9`) because it installs and
-runs with nothing else to fix; the conda-forge package did not run until its
-bundled tools were linked by hand. It takes about 420 MB on disk and about half a
-minute to install. The notebook needs Quarto's own Jupyter packages, which the
-same line installs.
-
-`cairosvg` is also not optional if a presentation change is requested:
-`restyle_sitemap.py` (see the repository's `references/presentation-changes.md`) needs it to regenerate PNG and PDF from an
-edited SVG. Without it the script still edits the SVG but leaves the PNG and
-PDF as they were, which then disagree with it.
+Keep the pins: the committed scan was reproduced exactly on `rsat-core=2026.10.08`,
+and micromamba 2.0.5, rsat-core 2026.10.08 and quarto-cli 1.11.9 were verified
+together; change one only deliberately, and re-check all three. Every package on
+the `pip` line is needed: `biopython` lets `pyfaidx` read the bgzipped genome,
+`cairosvg` regenerates PNG and PDF after a figure change, and Quarto comes from
+PyPI because the conda-forge package did not run without hand-linking.
 
 **Never put the RSAT environment on `PATH`, and never `micromamba activate rsat`.**
 It ships its own `python3`, which has none of the packages above and silently
@@ -325,53 +261,27 @@ setsid nohup bash -c '
 ' > /home/claude/genome_fetch.log 2>&1 &
 ```
 
-About 900 MB and ten minutes on a fresh session; say so rather than going
-quiet. That figure is an estimate for the first download and is not a fixed
-cost. `fetch_genome.sh` does nothing if the plain genome is already in place
-("plain genome already present") or if the compressed files are already there and
-pass the checksum ("compressed genome already present and verified"); otherwise
-it only downloads, so the time is the download speed. The checks that follow
-(`SHA256SUMS`, `check_genome.py`, `prefilter_gff.py`) take little time. If the step
-finishes much faster than ten minutes, say so in one line and give the reason
-that `genome_fetch.log` shows (already present, or a quick download), then report
-the checks that passed in one line (for example "checksums OK, genome check passed,
-annotation filtered"), so that a fast finish is not read as something skipped. Do
-not give a reason the log does not show. The files stay bgzipped — do not decompress them, there is not enough
-disk for that and the `.fai`/`.gzi` indexes make it unnecessary. If
-`check_genome.py` fails, the job stops there (`set -e`) and there is no
-`STAGE genome done` line: let it refuse and fetch again; never scan against a
-genome that did not verify.
-
-`prefilter_gff.py` is not optional here. Parsing the full 920 MB GFF needs
-~11 GB of RAM and is OOM-killed in a chat sandbox; the script writes the
-RefSeq Select mRNA records (~6 MB) that the notebook reads instead, with
-identical results. Do not hand-filter the GFF or edit the notebook's GFF path —
-that was the workaround this step replaces, and it is now a deviation.
+About 900 MB and ten minutes the first time; much less if `genome_fetch.log`
+shows the genome "already present" or the download is quick. If it finishes much
+faster than ten minutes, say so in one line with the reason the log shows (never
+one it does not show), then the checks that passed in one line (for example
+"checksums OK, genome check passed, annotation filtered"), so a fast finish is not
+read as something skipped. The files stay bgzipped: do not decompress them. If
+`check_genome.py` fails there is no `STAGE genome done` line: fetch again, and
+never scan against a genome that did not verify. `prefilter_gff.py` is not
+optional: the full GFF needs ~11 GB of RAM and is killed in a chat sandbox. Do not
+hand-filter the GFF or edit the notebook's GFF path.
 
 ### 4. Promoter sequences
 
 The repository skill's promoter rule applies unchanged; read it there. In short:
-
-- **The first extraction in this session comes from the genome**, which is
-  fetched here. `Results/promoters_sequences.fasta` in the repository is a
-  **previous run's output**, not an input, and is never used while the genome is
-  available, even when the requested genes all appear in it.
-- **A later rescan in this session** (new motif or p-value, same genes and same
-  window) may reuse the FASTA from this session's own earlier run directory under
-  `/home/claude/runs/`. Check the earlier run's `run_config.yaml` for the same
-  genes and window, record it with `--promoters reused:<path>` in `run_log.md`,
-  and say so in the answer and the report. If the genes or the window differ,
-  extract again.
-- **Scanning the committed FASTA is a fallback only** if the genome genuinely
-  cannot be fetched, and then under the conditions the repository skill gives:
-  every requested gene present, each sequence matching the chosen window
-  (upstream + 201 bp), and a plain statement, in the answer and in anything
-  rendered, that the promoters come from a previous extraction and were **not**
-  regenerated in this session. If any gene is missing, stop and say so rather
-  than scanning a partial set. `select_promoters()` raising on a missing gene is
-  the correct outcome, not an obstacle to route around.
-
-If the user uploads a FASTA instead, apply the same checks before scanning.
+the **first extraction in this session comes from the fetched genome**, never
+from the committed `Results/promoters_sequences.fasta`; a **later rescan** with
+the same genes and window may reuse this session's own FASTA from
+`/home/claude/runs/` (logged `--promoters reused:<path>`); the committed FASTA is
+a disclosed **fallback only** if the genome cannot be fetched. A missing gene
+stops the run; `select_promoters()` raising on it is the correct outcome. An
+uploaded FASTA gets the same checks.
 
 ### 5. Scan and report
 
@@ -417,22 +327,21 @@ If the clone does change, do not repair it with `git checkout`, `restore`,
 `reset` or `stash`: they are forbidden. The clone is disposable here. Discard it,
 clone again, and redo the run.
 
-After the render, follow step 8 of the repository skill: show the site map PNG
-(the result only, no motif logos) and hand back the SVG and PDF, then ask its single-select question (`Build the
-zip`, `Change how the figure looks`, `No, the image is enough`) and repeat it
-after every change. After a change show only the new PNG, SVG and PDF with one
-line on what changed; the summary and the outputs note are not repeated. After each change, read the output of `restyle_sitemap.py`
-(always given the SVG in `matrix_scan/`, never the copy in `results_report/`): it
-updates the figure files in `results_report/` and the figure inside the HTML
-report (`notebook_report.html`), and says `WARN` if it could not; then the report
-still shows the old figure, so tell the user before any zip. A long title is
-made smaller and wrapped onto several lines by the script; never ask the user to
-shorten it. Once a change has been made, the first option becomes `Update the
-report and build the zip`, as the repository skill's step 8 says: confirm the
-report swap line, say in one line that the report shows the final figure, then
-build. **Do not build the zip on your own.** Build it only after
-the user chooses `Build the zip` (or `Update the report and build the zip`),
-last, from the final state, and rebuild it if a change comes afterwards:
+After the render, follow step 8 of the repository skill: the site map PNG (no
+motif logos), the SVG and PDF as files, then its single-select question, asked
+again after every change. Its figure-change rules, in short:
+
+- `restyle_sitemap.py` gets the SVG in `matrix_scan/`, never the copy in
+  `results_report/`. A `WARN` in its output means the report still shows the old
+  figure: tell the user before any zip.
+- A long title is shrunk and wrapped by the script; never ask to shorten it.
+- After a change: the new PNG, SVG and PDF with one line on what changed (no
+  summary or outputs note again), and the first option becomes `Update the
+  report and build the zip` (confirm the report swap line first).
+
+**Do not build the zip on your own.** Build it only after the user chooses
+`Build the zip` (or `Update the report and build the zip`), last, from the final
+state, and rebuild it if a change comes afterwards:
 
 ```bash
 python /home/claude/ftmotif/.claude/skills/ft-motif-search-skill/scripts/package_results.py \
@@ -482,21 +391,15 @@ check and the outputs. Do not duplicate those here — walk that one too.
 - [ ] The RSAT environment was never put on `PATH` or activated; `python3 -m pip` and `python3` were used throughout
 - [ ] Genome fetched and verified with `fetch_genome.sh` and `check_genome.py` before any extraction, and the user told the first fetch was running rather than left waiting in silence
 - [ ] `prefilter_gff.py` run after the check (the report names `genomic.refseq_select_mrna.gff` as the annotation read), and the notebook copy edited only as the repository skill's step 7 and `references/presentation-changes.md` allow
-- [ ] Promoters: the first extraction in this session came from the fetched genome; a later rescan reused this session's own FASTA only with the same genes and window, logged as `reused:<path>`; the committed FASTA was used only if the genome could not be fetched, and that was disclosed in the answer and in the report
-- [ ] All four choices taken from the user — transcription factors (each name checked with `check_motifs.py`, matrices ticked by the user: a toggled list per factor with several matrices, one list for the single-matrix factors; no factor or gene names offered as options), genes, upstream window, p-value — and the window and threshold reported, flagged where not 2 kb and 1e-4
-- [ ] Every requested gene present in the scanned set; a missing gene stopped the run rather than being scanned around
+- [ ] Every question, the transcription-factor and gene names included, was asked in a question box, and no factor or gene names were offered as options or examples
 - [ ] Outputs written to `/home/claude/runs/<timestamp>/` (notebook run with `FTMOTIF_RESULTS` set to it), nothing written into the clone
 - [ ] Before each stage, including the render, the user was told in one line what was starting and roughly how long; stages that can exceed a minute (the render too) ran in the background and were checked in rounds of at most 4 minutes, with a message after each round; no single command ran past 300 seconds
-- [ ] Notebook executed once, by `quarto render` only, with `FTMOTIF_RESULTS` and `FTMOTIF_PROJECT` set; if the clone changed it was discarded and cloned again, not repaired with git
-- [ ] `verify_run.py` passed, and its lines were shown in the reply, or its failures were reported to the user
-- [ ] The zip was not built until the user chose `Build the zip` (or `Update the report and build the zip`, after a change, with the report swap confirmed) in step 8 of the repository skill; it was built last, from the final state, by `package_results.py` (rebuilt if a change came after), and its `OK` output shown in the reply
-- [ ] The step 8 question was asked after the site map and again after every figure change, until the user chose the zip or stopped
+- [ ] The render ran detached with `FTMOTIF_RESULTS` and `FTMOTIF_PROJECT` set; if the clone changed it was discarded and cloned again, not repaired with git
 - [ ] The HTML report was not handed back as a separate file or previewed; the reply says it is in the zip and carries the one warning to download the zip and open the HTML in a browser
-- [ ] `requested_changes.md` written on this run (even if empty of requests) as the repository skill's `references/run-records.md` says (each change with who proposed it, and the user's own wording quoted where it was theirs), and returned to the user as its own file
-- [ ] `run_log.md` lists every checklist item as done, not done, or done with a caveat in words; it says nothing was left unticked only if the list was walked item by item
+- [ ] `requested_changes.md` returned to the user as its own file, next to the site map
 - [ ] The genome step's real duration was reported against the "about ten minutes" estimate, with the reason the log shows if it was much faster, and the checks that passed in one line
 - [ ] No genome, API or sequence source substituted for the ones the repository specifies
-- [ ] Any out-of-scope request (other species, orthologues, other matrices, genomes or scanners, "exploratory" runs) was refused with the warning line and the ada@gimm.pt contact, nothing of it was run, no workaround or alternative source was named, it was logged in `requested_changes.md`, and it was offered as feedback at the end
+- [ ] Any out-of-scope request was refused as *Scope and refusals* says and offered as feedback at the end
 
 ---
 

@@ -177,16 +177,11 @@ Once the check passes, build the RefSeq Select annotation, on every machine:
 python .claude/skills/ft-motif-search-skill/scripts/prefilter_gff.py <gff path printed by check_genome.py>
 ```
 
-It streams the full GFF and writes `genomic.refseq_select_mrna.gff` (~6 MB,
-21,002 records) next to it — only the mRNA lines tagged `RefSeq Select`, the
-records the notebook's `gtf_import` cell selects. The notebook reads that file
-when it exists, so the parse takes under a second and ~0.1 GB of RAM instead
-of ~1 minute and ~11 GB; a 3 GB sandbox is OOM-killed on the full file. This
-is part of the method, not a deviation: the notebook still applies its own
-filter, and the output was verified byte-identical against a render from the
-full GFF. Re-running is a no-op when the file is current, and the notebook
-refuses one built from a different GFF. Do not hand-filter the GFF or patch
-the notebook's GFF path instead — use this script.
+It writes `genomic.refseq_select_mrna.gff` (~6 MB) next to it: only the mRNA
+lines tagged `RefSeq Select`, which the notebook reads when present (the full
+GFF needs ~11 GB of RAM; results are byte-identical). It is part of the method,
+not a deviation. Do not hand-filter the GFF or patch the notebook's GFF path
+instead — use this script.
 
 ### 2. Check RSAT
 
@@ -347,51 +342,15 @@ but the full parse needs ~11 GB of RAM).
 
 #### Set up the notebook copy
 
-Copy the notebook into the run directory as `notebook.ipynb` and strip its
-stored outputs, in one command from the repository root (it needs nothing
-beyond Python, and it does not run any cell):
-
-```bash
-mkdir -p runs/<YYYYMMDD_HHMM>
-python3 -I -c '
-import json, sys
-nb = json.load(open(sys.argv[1]))
-for c in nb["cells"]:
-    if c["cell_type"] == "code":
-        c["outputs"], c["execution_count"] = [], None
-json.dump(nb, open(sys.argv[2], "w"), indent=1, ensure_ascii=False)
-' Notebooks/PromoterExtraction_motiffinding_rsatconda.ipynb runs/<YYYYMMDD_HHMM>/notebook.ipynb
-```
-
-Then edit the copy, only in the cell named below, to carry the user's answers:
-
-| User's answer | Variable | Cell |
-|---|---|---|
-| Transcription factors (step 3a) | `FT_to_check`, a list of CIS-BP `TF_Name` strings | 4 (label `gene_subset`) |
-| Genes (step 4) | `NETWORK_GENES` | 4 (label `gene_subset`) |
-| Promoter length (step 5) | `PROMOTER_UPSTREAM_BP` | 4 (label `gene_subset`) |
-| p-value (step 6) | `PVAL` | 4 (label `gene_subset`) |
-| Matrices not chosen (step 3b) | `matrices_to_remove`, a list of accessions | 7 (label `analysis_setup_summary`) |
-
-Cells are counted from 0 in the notebook's JSON (`genes` in the same cell follows
-`NETWORK_GENES`). Notes on the table:
-
-- `PROMOTER_UPSTREAM_BP` is committed as 5000, not the recommended 2000: always
-  set it to the user's answer.
-- `FT_to_check` is committed as `["Spic", "Nfe2l2", "Bach1"]`: always replace it
-  with the factors from step 3, in the canonical spelling `check_motifs.py`
-  returned. Cell 5 turns it into `MOTIFS_to_check` (every CIS-BP matrix of them).
-- `matrices_to_remove` is committed as `['M01570_3.10', 'M10174_3.10']`, the
-  choice made for the original panel: always replace it with the accessions not
-  ticked in step 3b, or `[]`. Cell 7 drops them; colours and the RSAT matrix file
-  follow from what is left. Leave the commented-out `#MOTIFS` block alone.
-
-**Only these five variables may be edited in the copy** (plus the two cell 7 insertions in `references/motif-choice.md`, when needed). Do not touch
-`PROMOTER_DOWNSTREAM_BP`, `MARKOV_ORDER`, `TSS_OFFSET`, the scan parameters or
-any other cell. Figure edits are the one exception, and have their own rules in
-`references/presentation-changes.md`. Do not run the matrix scan from Python
-yourself: the render below does the whole analysis, from promoter extraction to
-the hits table.
+Copy the notebook into the run directory as `notebook.ipynb` with its stored
+outputs stripped, and set the user's answers in the copy, **exactly as
+`references/notebook-copy.md` says** (read it now: the copy command, which cell
+holds each variable, and the committed values that must always be replaced).
+**Only five variables may be edited in the copy** (`FT_to_check`,
+`NETWORK_GENES`, `PROMOTER_UPSTREAM_BP`, `PVAL`, `matrices_to_remove`), plus the
+two cell 7 insertions in `references/motif-choice.md` when needed and figure
+edits under `references/presentation-changes.md`. Do not run the matrix scan
+from Python yourself: the render below does the whole analysis.
 
 #### Render
 
@@ -557,7 +516,7 @@ refuses and names what is missing) and `verify_run.py` (runs inside
 
 References, in `.claude/skills/ft-motif-search-skill/references/`: `settings-and-locks.md`,
 `presentation-changes.md`, `run-records.md`, `genome-setup.md`,
-`motif-choice.md` and `things-that-bite.md`, each opened from the step that names it.
+`motif-choice.md`, `notebook-copy.md` and `things-that-bite.md`, each opened from the step that names it.
 
 ## Checklist before finishing
 
