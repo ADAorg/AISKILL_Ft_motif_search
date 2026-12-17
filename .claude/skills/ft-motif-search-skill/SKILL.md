@@ -217,18 +217,22 @@ the user's scientific choice. Read `references/motif-choice.md` and follow it:
   not in CIS-BP, or is listed without a matrix, is missing: **stop**, give the
   UniProt link and close names, and offer replacement names or leaving it out.
   Never drop a factor silently.
-- **3b.** Show each factor's matrices with their logos and ask which to scan as a
-  toggled list (multi-select). More than one matrix per factor, and more than ten
-  motifs, are both allowed; the reference gives the two notebook-copy insertions
-  they need.
+- **3b.** For each factor with several matrices, show its matrices with their
+  logos and ask which to scan as a toggled list (multi-select, one question per
+  factor). Factors with a single matrix get no logo and no list of their own:
+  they are asked together in one multi-select question, one option per factor,
+  ticked = scanned (logo only if the user asks). Nothing is pre-selected. More
+  than one matrix per factor, and more than ten motifs, are both allowed; the
+  reference gives the two notebook-copy insertions they need.
 
 Step 7 writes the result into the notebook copy; the accessions chosen go in
 `analysis.matrices`.
 
 ### 4. Ask for the gene symbols, check them, and stop again
 
-Ask in a plain message: *"Which gene symbols should I scan? (mouse symbols,
-e.g. Hmox1, Gclm, Nqo1)"*. Take the gene symbols, then:
+Ask in a plain message: *"Which gene symbols should I scan? (mouse symbols, as
+MGI writes them; case does not matter)"*. Give no example symbols: which genes
+are scanned is the user's choice. Take the gene symbols, then:
 
 ```bash
 python .claude/skills/ft-motif-search-skill/scripts/check_genes.py <genomic.refseq_select_mrna.gff> --genes Spic Nfe2l2 Hmox1 ...
@@ -411,7 +415,8 @@ panel (37 genes, 5 kb) over the run's outputs and modifies a tracked file. This
 happened in a test run. One `quarto render` also runs the analysis once;
 executing first and rendering afterwards runs it twice.
 
-After the render, run `grep -c 'cdn.jsdelivr.net' runs/<YYYYMMDD_HHMM>/results_report/*_report.html`.
+After the render, run `grep -c 'cdn.jsdelivr.net' runs/<YYYYMMDD_HHMM>/notebook_report.html`
+(the report this render wrote; `results_report/` holds no report).
 If it finds links, say once, in the closing message, what `references/things-that-bite.md`
 says to say (two helper scripts not embedded; the tables should still work);
 do not edit the report or render again. If it finds none, say nothing.
@@ -457,23 +462,35 @@ Then ask one single-select question: *"What would you like to do next?"*
 If the user chooses **Change how the figure looks**, ask what they want
 changed, apply it as `references/presentation-changes.md` says
 (`restyle_sitemap.py`, or an edit of the notebook copy followed by another
-`quarto render`), show the new PNG with SVG and PDF again, and ask this same
-question again. Repeat until the user picks one of the other two options. Log
+`quarto render`), show the new PNG with SVG and PDF again, with one line on what
+changed (not the summary or the *Things to know about the outputs* note again:
+they were shown with the first site map), and ask this same question again. Repeat until the user picks one of the other two options. Log
 every change in `requested_changes.md`, and write `run_log.md` again from the
 final state.
 
+Once at least one change has been made, the first option of the repeated
+question becomes `Update the report and build the zip` (description: *The HTML
+report gets the final figure, and the zip holds every file in its final state*).
+Choosing it is the same as `Build the zip`, with one check first: the last
+`restyle_sitemap.py` output must contain the line `swapped the site map embedded
+in notebook_report.html`. Then say in one line that the report now shows the
+final figure, and build the zip (step 9). Pass the SVG in `matrix_scan/` to
+`restyle_sitemap.py`, never the copy in `results_report/` (the script refuses it).
+
 After every change, read `restyle_sitemap.py`'s output: it updates the figure
-files in `results_report/` and the figure inside the HTML report. On a `WARN` (or
+files in `results_report/` and the figure inside the HTML report
+(`notebook_report.html` in the run directory). On a `WARN` (or
 `--no-sync-report`, or no cairosvg) the report still shows the old figure: tell
 the user, and build no zip until they decide. After a notebook-copy edit and
-`quarto render`, the report is rebuilt with the figure.
+`quarto render`, the report is rebuilt with the figure. A long title never needs
+shortening: the script makes it smaller and wraps it onto several lines.
 
 The zip is built **last, from the final state**. Never build it before the user
 has chosen it, and never build one while a change is still pending. If a change
 comes after a zip already exists, rebuild the zip: `package_results.py` writes
 the same name and overwrites it, so no stale copy is left.
 
-### 9. Package (only if the user chose "Build the zip")
+### 9. Package (only if the user chose "Build the zip" or "Update the report and build the zip")
 
 The report was built in step 7 by the same `quarto render`; do not render again.
 Build the zip with `package_results.py`:
@@ -557,7 +574,7 @@ that skill's checklist covers the clone and the environment; walk both.
 
 - [ ] `check_genome.py` passed before anything was extracted or scanned — or, if no genome was available, that was said before the run started
 - [ ] `prefilter_gff.py` run after the genome check, and the report's summary names `genomic.refseq_select_mrna.gff` as the annotation read
-- [ ] Transcription factors, matrices, genes, promoter length and p-value each came from the user (steps 3–6) and those exact values reached the notebook copy; every factor or gene miss was resolved by the user — replaced or dropped explicitly, never silently skipped; the matrices came from a toggled list, labels are unique, and the accessions chosen are in `my_settings.yaml`
+- [ ] Transcription factors, matrices, genes, promoter length and p-value each came from the user (steps 3–6) and those exact values reached the notebook copy; every factor or gene miss was resolved by the user — replaced or dropped explicitly, never silently skipped; the matrices were ticked by the user (a toggled list per factor with several matrices, one list for the single-matrix factors), labels are unique, and the accessions chosen are in `my_settings.yaml`
 - [ ] Promoters handled by the promoter rule: **first extraction** from the genome, committed FASTA ignored; **same-session rescan** reused only with the same genes and window and logged as `reused:<path>`; **genome unavailable** → committed FASTA checked and its reuse disclosed in the answer and in the report
 - [ ] Notebook copied into the run directory with stored outputs stripped, only the five variables edited (plus the cell 7 insertions and figure edits, each under its own rules), executed once by `quarto render` with `FTMOTIF_RESULTS` set and the RSAT environment never on `PATH`; the committed notebook was never rendered in place
 - [ ] No locked setting changed or worked around; any request for one was refused with the `runconfig.py` message
@@ -566,4 +583,4 @@ that skill's checklist covers the clone and the environment; walk both.
 - [ ] All outputs written to `runs/<YYYYMMDD_HHMM>/` (or a path outside the repository); `git status` shows the repository unchanged
 - [ ] `my_settings.yaml`, `run_config.yaml`, `run_log.md` and `requested_changes.md` written (the last two on every run, `run_log.md` by `runconfig.py --log` with the true promoter source, genome check result, gene replacements and every item from this list that is not done or done with a caveat, the caveat in words, passed as `--checklist <file>` as `references/run-records.md` says, never "none unticked" unless checked item by item), and the user told where the settings files are
 - [ ] Site map PNG shown in the chat with its summary, and the SVG and PDF handed back as files, before any packaging; the step 8 question asked after every change until the user chose to build the zip or stop
-- [ ] Zip built last, from the final state, only after the user chose "Build the zip", only by `package_results.py` (rebuilt if a change came after), `verify_run.py` passed or its failures were reported, and the `OK` output (zip path and file list, plus any waived file) shown in the reply
+- [ ] Zip built last, from the final state, only after the user chose "Build the zip" (or "Update the report and build the zip" after a change, with the report swap confirmed), only by `package_results.py` (rebuilt if a change came after), `verify_run.py` passed or its failures were reported, and the `OK` output (zip path and file list, plus any waived file) shown in the reply

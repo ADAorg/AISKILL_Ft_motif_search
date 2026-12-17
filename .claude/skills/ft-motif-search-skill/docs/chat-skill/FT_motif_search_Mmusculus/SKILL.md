@@ -75,7 +75,7 @@ in the background and that you will ask four questions meanwhile. Say it with
 these words, not a paraphrase: "While those run, I'll ask you four questions:
 transcription factors (any CIS-BP mouse TF), genes, promoter window and
 p-value." Never call the first question "motifs": the user names transcription
-factors, and the motifs (matrices) are chosen afterwards from the toggled list.
+factors, and the motifs (matrices) are ticked afterwards.
 
 - Start each job with `setsid nohup`, as shown in steps 3 and 3b. A job started
   as part of an ordinary command can be killed when that command ends or times
@@ -97,8 +97,15 @@ factors, and the motifs (matrices) are chosen afterwards from the toggled list.
 
 Ask for each **separately, and wait** for the answer before asking the next.
 Ask every one in a question box (`AskUserQuestion`, or the client's equivalent),
-**including the transcription-factor and gene names** (the box's "Other" field
-takes the typed names; give 2-3 short example options). A plain message would
+**including the transcription-factor and gene names**. The box's "Other" field
+takes the typed names. Never offer factor or gene names as options, not even
+as examples, because which ones to scan is the user's choice. The box still needs
+two options, so use these two, which name nothing: `I'll type them in Other`
+(*Type the names, separated by commas or spaces*) and `How should I write
+them?` (*Explains the name format*). If the second is chosen, say in one or two
+lines how to write them (mouse symbols, as CIS-BP writes TF names / as MGI writes
+gene symbols; case does not matter), with no example names, and ask the box
+again. A plain message would
 end your turn and stall the background RSAT install and genome fetch, which keep
 running only while you stay in tool calls. This overrides the repository
 `SKILL.md` line that asks for names in a normal message. If no question tool is
@@ -108,7 +115,7 @@ option labels and wording — read it and follow it; the summary below is so tha
 none of the four is skipped.
 
 **1. Which transcription factors.** Free text: the user names the transcription factors, as mouse
-symbols written like CIS-BP's `TF_Name` (e.g. Spic, Nfe2l2, Bach1). Any factor
+symbols written like CIS-BP's `TF_Name` (no example names in the question). Any factor
 with a matrix in the CIS-BP *Mus musculus* collection can be scanned for; there is
 no curated list, so do not offer or pre-select any. Run the repository's
 `.claude/skills/ft-motif-search-skill/scripts/check_motifs.py`. Report its result
@@ -118,17 +125,18 @@ found with the names you gave." when there are none, so the user can see the che
 ran. If a name does not resolve (not in the table, or in the table with no
 matrix), the lines carry the UniProt link it generates for each and its
 `did_you_mean` names; stop and ask for replacements, exactly as for genes.
-Re-check and show the block again. Then show each factor's
-matrices (length, level, direct or inferred, duplicate flag) with their logos
-and ask which to scan as a toggled list (multi-select, one question per factor with
-several matrices). More than one matrix per factor, and more than ten motifs, are
+Re-check and show the block again. Then, for each factor with several
+matrices, show its matrices (length, level, direct or inferred, duplicate flag)
+with their logos and ask which to scan as a toggled list (multi-select, one
+question per factor). More than one matrix per factor, and more than ten motifs, are
 allowed: the notebook copy then gets the label and colour insertions in
 `references/motif-choice.md`. Logos are shown once, for the choice: after the
 user has chosen, confirm with a single "Running now: ..." line naming only the
 ticked matrices and show no logos (never the excluded matrix). A factor with
-only **one** matrix gets no toggle list: ask one short question per factor, or one
-for all such factors together, "scan or leave out" (`Scan` / `Leave out`). Show its
-logo only if the user asks. Toggle lists are for factors with several matrices. A name that is missing can be replaced or left out.
+only **one** matrix gets no logo and no list of its own: all such factors go in
+one multi-select question, one option per factor, ticked = scanned, unticked =
+left out, nothing pre-selected (more than four are split over consecutive
+questions). Show a logo only if the user asks. A name that is missing can be replaced or left out.
 The repository's `SKILL.md` step 3 has the exact wording.
 
 **2. Which genes.** Free text — a list of gene symbols. Then run the
@@ -396,7 +404,8 @@ reason to render again in the foreground.
 After the render, check the report for links to the web and say what the repository
 skill's step 7 says to say (two helper scripts could not be embedded because the
 sandbox cannot reach `cdn.jsdelivr.net`; the tables should still work):
-`grep -c 'cdn.jsdelivr.net' /home/claude/runs/<timestamp>/results_report/*_report.html`.
+`grep -c 'cdn.jsdelivr.net' /home/claude/runs/<timestamp>/notebook_report.html`
+(the report the render wrote; there is none in `results_report/`).
 Say nothing if it finds none.
 
 `FTMOTIF_RESULTS` keeps the outputs out of the clone's `Results/`. `FTMOTIF_PROJECT`
@@ -411,12 +420,19 @@ clone again, and redo the run.
 After the render, follow step 8 of the repository skill: show the site map PNG
 (the result only, no motif logos) and hand back the SVG and PDF, then ask its single-select question (`Build the
 zip`, `Change how the figure looks`, `No, the image is enough`) and repeat it
-after every change. After each change, read the output of `restyle_sitemap.py`: it
+after every change. After a change show only the new PNG, SVG and PDF with one
+line on what changed; the summary and the outputs note are not repeated. After each change, read the output of `restyle_sitemap.py`
+(always given the SVG in `matrix_scan/`, never the copy in `results_report/`): it
 updates the figure files in `results_report/` and the figure inside the HTML
-report, and says `WARN` if it could not; then the report still shows the old
-figure, so tell the user before any zip. **Do not build the zip on your own.** Build it only after
-the user chooses `Build the zip`, last, from the final state, and rebuild it if
-a change comes afterwards:
+report (`notebook_report.html`), and says `WARN` if it could not; then the report
+still shows the old figure, so tell the user before any zip. A long title is
+made smaller and wrapped onto several lines by the script; never ask the user to
+shorten it. Once a change has been made, the first option becomes `Update the
+report and build the zip`, as the repository skill's step 8 says: confirm the
+report swap line, say in one line that the report shows the final figure, then
+build. **Do not build the zip on your own.** Build it only after
+the user chooses `Build the zip` (or `Update the report and build the zip`),
+last, from the final state, and rebuild it if a change comes afterwards:
 
 ```bash
 python /home/claude/ftmotif/.claude/skills/ft-motif-search-skill/scripts/package_results.py \
@@ -467,13 +483,13 @@ check and the outputs. Do not duplicate those here — walk that one too.
 - [ ] Genome fetched and verified with `fetch_genome.sh` and `check_genome.py` before any extraction, and the user told the first fetch was running rather than left waiting in silence
 - [ ] `prefilter_gff.py` run after the check (the report names `genomic.refseq_select_mrna.gff` as the annotation read), and the notebook copy edited only as the repository skill's step 7 and `references/presentation-changes.md` allow
 - [ ] Promoters: the first extraction in this session came from the fetched genome; a later rescan reused this session's own FASTA only with the same genes and window, logged as `reused:<path>`; the committed FASTA was used only if the genome could not be fetched, and that was disclosed in the answer and in the report
-- [ ] All four choices taken from the user — transcription factors (each name checked with `check_motifs.py`, matrices chosen from a toggled list), genes, upstream window, p-value — and the window and threshold reported, flagged where not 2 kb and 1e-4
+- [ ] All four choices taken from the user — transcription factors (each name checked with `check_motifs.py`, matrices ticked by the user: a toggled list per factor with several matrices, one list for the single-matrix factors; no factor or gene names offered as options), genes, upstream window, p-value — and the window and threshold reported, flagged where not 2 kb and 1e-4
 - [ ] Every requested gene present in the scanned set; a missing gene stopped the run rather than being scanned around
 - [ ] Outputs written to `/home/claude/runs/<timestamp>/` (notebook run with `FTMOTIF_RESULTS` set to it), nothing written into the clone
 - [ ] Before each stage, including the render, the user was told in one line what was starting and roughly how long; stages that can exceed a minute (the render too) ran in the background and were checked in rounds of at most 4 minutes, with a message after each round; no single command ran past 300 seconds
 - [ ] Notebook executed once, by `quarto render` only, with `FTMOTIF_RESULTS` and `FTMOTIF_PROJECT` set; if the clone changed it was discarded and cloned again, not repaired with git
 - [ ] `verify_run.py` passed, and its lines were shown in the reply, or its failures were reported to the user
-- [ ] The zip was not built until the user chose `Build the zip` in step 8 of the repository skill; it was built last, from the final state, by `package_results.py` (rebuilt if a change came after), and its `OK` output shown in the reply
+- [ ] The zip was not built until the user chose `Build the zip` (or `Update the report and build the zip`, after a change, with the report swap confirmed) in step 8 of the repository skill; it was built last, from the final state, by `package_results.py` (rebuilt if a change came after), and its `OK` output shown in the reply
 - [ ] The step 8 question was asked after the site map and again after every figure change, until the user chose the zip or stopped
 - [ ] The HTML report was not handed back as a separate file or previewed; the reply says it is in the zip and carries the one warning to download the zip and open the HTML in a browser
 - [ ] `requested_changes.md` written on this run (even if empty of requests) as the repository skill's `references/run-records.md` says (each change with who proposed it, and the user's own wording quoted where it was theirs), and returned to the user as its own file

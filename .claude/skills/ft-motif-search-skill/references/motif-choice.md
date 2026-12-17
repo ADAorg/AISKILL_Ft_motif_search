@@ -12,7 +12,7 @@ choice that belongs to the user.
 
 Ask in a plain message:
 *"Which transcription factors should I scan for? (mouse symbols as written in
-CIS-BP, e.g. Spic, Nfe2l2, Bach1)"*. Then:
+CIS-BP; case does not matter)"*. Give no example names. Then:
 
 ```bash
 python .claude/skills/ft-motif-search-skill/scripts/check_motifs.py Data/Mus_musculus_*_CISBP --tfs Spic Nfe2l2 Bach1 ...
@@ -52,9 +52,11 @@ genes).
 
 ## 3b. Choose the matrices, and stop again
 
-Show, for each factor, what the check returned: a short table (accession,
-length, level, `D`/`I`, type and source, duplicate flag) and the sequence logos.
-Draw the logos with the same command plus
+Show, for each factor with **several** matrices, what the check returned: a short
+table (accession, length, level, `D`/`I`, type and source, duplicate flag) and the
+sequence logos. A factor with a single matrix gets no table and no logo here: its
+details go in the description of its option below, and its logo is shown only if
+the user asks. Draw the logos with the same command plus
 `--logos runs/<YYYYMMDD_HHMM>/motif_logos` and display the PNGs in the chat; if
 the script says it could not draw them (logomaker missing), say so and carry on
 with the table, since the report will contain the logos anyway. Point out,
@@ -69,10 +71,13 @@ duplicate flag in the description.
 - One question per factor that has several matrices, with the factor as the
   header. A factor with more than four matrices is split over consecutive
   questions (`Hnf4a 1/2`, `Hnf4a 2/2`).
-- Factors with a single matrix get no toggle list: one short single-select
-  question, `Scan` / `Leave out` (several such factors may share one call, one
-  question each, or be named together in one question). Show the logo only if
-  the user asks; the matrix details stay in the description.
+- Factors with a single matrix are asked together, in one multi-select question
+  headed `One matrix`: *"These factors have one matrix each. Tick the ones to
+  scan."* One option per factor, labelled `<factor> (<accession>)`, with length,
+  level, `D`/`I` and duplicate flag in the description. Ticked = scanned,
+  unticked = left out; nothing is pre-selected. More than four such factors are
+  split over consecutive questions (`One matrix 1/2`, `One matrix 2/2`). Show a
+  logo only if the user asks.
 - A call holds four questions; ask further calls in a row for more. It is one
   gate: wait for all the answers before going on.
 - A factor with nothing ticked is left out; say so in the answer and log it as

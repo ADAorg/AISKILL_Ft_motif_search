@@ -46,17 +46,22 @@ SVG (via `cairosvg`) so the three formats in the zip agree; if `cairosvg` is
 not installed it says so and leaves the PNG/PDF as they were — tell the user
 only the SVG changed rather than shipping formats that disagree.
 
-It then keeps `results_report/` in step: it copies the new SVG, PNG and PDF over
-the notebook's copies there and swaps the site map image embedded in the HTML
-report for the new PNG (found by its id `regulation_interaction_map-*`; no
-re-run of the analysis). Read its output: if a line starts `WARN`, or you passed
-`--no-sync-report`, the report still shows the old figure and the user must be
-told before any zip is built.
+It then keeps the report in step: it copies the new SVG, PNG and PDF over the
+notebook's copies in `results_report/` and swaps the site map image embedded in
+the HTML report (`notebook_report.html` in the run directory, and any
+`*_report.html` in `results_report/`) for the new PNG (found by its id
+`regulation_interaction_map-*`; no re-run of the analysis). Read its output: if a
+line starts `WARN`, or you passed `--no-sync-report`, the report still shows the
+old figure and the user must be told before any zip is built. Always pass the SVG
+in `matrix_scan/`; the script refuses the copy in `results_report/`, which is
+updated from it.
 
 A title is given its own strip at the top of the canvas (the SVG's `viewBox`
 grows upward, so no lane or marker coordinate changes) and sits above the TSS
-label; a title wider than the canvas is made smaller until it fits, and the
-output says so. `--font-size title=N` is treated as a wish, not a guarantee.
+label. A title wider than the canvas is made smaller, down to 9px, and if it is
+still too wide it is wrapped onto several lines at word breaks, so any title
+fits; the output says what it did. Do not ask the user to shorten a title.
+`--font-size title=N` is treated as a wish, not a guarantee.
 
 With `--log`, `restyle_sitemap.py` writes its own entry into
 `requested_changes.md` from what it actually changed — do not also describe the

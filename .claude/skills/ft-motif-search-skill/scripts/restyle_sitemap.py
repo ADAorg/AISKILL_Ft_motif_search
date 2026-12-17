@@ -34,12 +34,14 @@ it reads and writes only the SVG. Nothing it does can need "comparable with a
 different window / threshold" caveats, because nothing analytical is touched.
 
 A title gets its own strip at the top of the canvas (the viewBox grows upward, so
-no coordinate changes) and is shrunk if wider than the canvas, so it cannot clip or
-sit on the TSS label.
+no coordinate changes) and is shrunk (down to 9px) and then wrapped onto several
+lines if wider than the canvas, so it always fits and cannot sit on the TSS label.
 
 After the re-export, the copies in results_report/ are updated and the figure
-embedded in the HTML report is swapped for the new PNG (--no-sync-report skips
-this), so the report, the figure files and the zip agree.
+embedded in the HTML report (the run directory's *_report.html, and any in
+results_report/) is swapped for the new PNG (--no-sync-report skips this), so the
+report, the figure files and the zip agree. Pass the matrix_scan/ SVG; the copy in
+results_report/ is refused.
 
 After editing, PNG and PDF are regenerated FROM THE EDITED SVG (via cairosvg,
 `pip install cairosvg`) so all three formats in the zip show the same figure;
@@ -342,8 +344,10 @@ def _fit_title(root: ET.Element, by_id: dict[str, ET.Element]) -> list[str]:
     A title sits above the TSS label, with a gap, in a strip added to the top of
     the canvas by moving the top of the viewBox up (and the SVG height with it).
     No lane, marker or label is moved: the drawing keeps its own coordinates.
-    A title wider than the canvas is made smaller until it fits. Safe to call
-    again after the title's size or text changes: the strip is recomputed.
+    A title wider than the canvas is made smaller, down to 9px; one still too
+    wide at 9px is wrapped onto several lines at word breaks, so a title of any
+    length always fits. Safe to call again after the title's size or text
+    changes: the lines and the strip are recomputed.
     """
     g = by_id.get("title")
     if g is None:
@@ -352,6 +356,12 @@ def _fit_title(root: ET.Element, by_id: dict[str, ET.Element]) -> list[str]:
     vb = [float(v) for v in root.get("viewBox").split()]
     msgs: list[str] = []
 
+    # the full title, also when an earlier call split it into <tspan> lines
+    full = " ".join(s for s in [t.text or ""] + [(c.text or "") for c in t] if s.strip())
+    for child in list(t):
+        t.remove(child)
+    t.text = full
+
     style = t.get("style", "")
     m = re.search(r"font:\s*([\d.]+)px", style)
     fs = float(m.group(1)) if m else 12.0
@@ -359,15 +369,27 @@ def _fit_title(root: ET.Element, by_id: dict[str, ET.Element]) -> list[str]:
     cx = float(t.get("x"))
     k = 0.58 if bold else 0.52  # average glyph width / font size, DejaVu Sans
     avail = 2 * (min(cx - vb[0], vb[0] + vb[2] - cx) - 6)
-    text_len = len(t.text or "")
-    if text_len * k * fs > avail:
-        new_fs = max(7.0, int(avail / (text_len * k)))
-        style = re.sub(r"font:\s*[\d.]+px", f"font: {new_fs:g}px", style)
-        t.set("style", style)
-        msgs.append(f"title font reduced from {fs:g}px to {new_fs:g}px to fit the canvas width")
-        fs = new_fs
-        if text_len * k * fs > avail:
-            msgs.append("WARN  the title is still wider than the canvas at 7px: shorten it")
+    min_fs = 9.0
+    if len(full) * k * fs > avail:
+        new_fs = max(min_fs, float(int(avail / (len(full) * k))))
+        if new_fs < fs:
+            style = re.sub(r"font:\s*[\d.]+px", f"font: {new_fs:g}px", style)
+            t.set("style", style)
+            msgs.append(f"title font reduced from {fs:g}px to {new_fs:g}px to fit the canvas width")
+            fs = new_fs
+
+    # wrap at word breaks when one line is still too wide at the smallest size
+    per_line = max(1, int(avail / (k * fs)))
+    lines: list[str] = []
+    for word in full.split():
+        # a single word longer than a line is cut into line-sized pieces
+        for piece in (word[i:i + per_line] for i in range(0, len(word), per_line)):
+            if lines and len(lines[-1]) + 1 + len(piece) <= per_line:
+                lines[-1] += " " + piece
+            else:
+                lines.append(piece)
+    lines = lines or [""]
+    line_h = 1.2 * fs
 
     tss = by_id.get("tss_label")
     tss_text = tss.find(f".//{_tag('text')}") if tss is not None else None
@@ -378,11 +400,22 @@ def _fit_title(root: ET.Element, by_id: dict[str, ET.Element]) -> list[str]:
         lane_ys = [_lane_y(e.find(_tag("path"))) for gid, e in by_id.items()
                    if gid.startswith("lane_") and e.find(_tag("path")) is not None]
         ref = (min(lane_ys) if lane_ys else 20.0) - 15.0
-    baseline = ref - 6.0
-    t.set("y", f"{baseline:g}")
+    baseline = ref - 6.0  # baseline of the last line, the one nearest the plot
+    first = baseline - (len(lines) - 1) * line_h
+    t.set("y", f"{first:g}")
+    if len(lines) == 1:
+        t.text = lines[0]
+    else:
+        t.text = None
+        for i, line in enumerate(lines):
+            span = ET.SubElement(t, _tag("tspan"))
+            span.set("x", f"{cx:g}")
+            span.set("y", f"{first + i * line_h:g}")
+            span.text = line
+        msgs.append(f"title wrapped onto {len(lines)} lines at {fs:g}px to fit the canvas width")
 
     bottom = vb[1] + vb[3]
-    new_top = min(0.0, baseline - 1.05 * fs - 4.0)
+    new_top = min(0.0, first - 1.05 * fs - 4.0)
     if abs(new_top - vb[1]) > 1e-6:
         old_h = vb[3]
         vb[1], vb[3] = new_top, bottom - new_top
@@ -600,19 +633,22 @@ def sync_report(svg_path: Path) -> list[str]:
     import shutil
     import struct
 
-    rr = svg_path.resolve().parent.parent / "results_report"
-    if not rr.is_dir():
-        return ["no results_report/ next to matrix_scan/: nothing to keep in step"]
+    run_dir = svg_path.resolve().parent.parent
+    rr = run_dir / "results_report"
     msgs = []
-    for ext in (".svg", ".png", ".pdf"):
-        src, dst = svg_path.with_suffix(ext), rr / svg_path.with_suffix(ext).name
-        if src.is_file() and dst.is_file():
-            shutil.copy2(src, dst)
-            msgs.append(f"updated results_report/{dst.name}")
+    if rr.is_dir():
+        for ext in (".svg", ".png", ".pdf"):
+            src, dst = svg_path.with_suffix(ext), rr / svg_path.with_suffix(ext).name
+            if src.is_file() and dst.is_file() and not dst.samefile(src):
+                shutil.copy2(src, dst)
+                msgs.append(f"updated results_report/{dst.name}")
     png = svg_path.with_suffix(".png")
-    reports = sorted(rr.glob("*_report.html"))
+    # the skill renders the report into the run directory (notebook_report.html);
+    # the notebook's own render cell would write it into results_report/
+    reports = sorted(run_dir.glob("*_report.html")) + sorted(rr.glob("*_report.html"))
     if not reports:
-        return msgs + ["no HTML report in results_report/: nothing to swap"]
+        return msgs + ["WARN  no HTML report found in the run directory or results_report/: "
+                       "nothing to swap, so no report shows the new figure"]
     if not png.is_file():
         return msgs + ["WARN  no PNG to embed: the report still shows the OLD figure"]
     data = png.read_bytes()
@@ -664,6 +700,14 @@ def main() -> int:
 
     if not args.svg.is_file():
         print(f"FAIL  not a file: {args.svg}", file=sys.stderr)
+        return 1
+    if args.svg.resolve().parent.name == "results_report":
+        # results_report/ holds the notebook's copies; they are refreshed from the
+        # matrix_scan/ original, so an edit made here would be lost or disagree
+        print(f"FAIL  {args.svg} is the copy in results_report/: edit "
+              f"matrix_scan/{args.svg.name} instead (the copy is updated from it)",
+              file=sys.stderr)
+        print("      nothing was written.", file=sys.stderr)
         return 1
 
     tree, root, by_id, parent_of = _load(args.svg)
