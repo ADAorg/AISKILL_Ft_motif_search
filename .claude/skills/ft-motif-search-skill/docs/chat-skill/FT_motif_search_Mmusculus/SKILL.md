@@ -96,8 +96,13 @@ factors, and the motifs (matrices) are chosen afterwards from the toggled list.
 ## Ask for four things, in this order
 
 Ask for each **separately, and wait** for the answer before asking the next.
-Where the interface offers tappable choices, use them; otherwise present a short
-numbered list. Do not bundle them into one question, and do not assume a default
+Ask every one in a question box (`AskUserQuestion`, or the client's equivalent),
+**including the transcription-factor and gene names** (the box's "Other" field
+takes the typed names; give 2-3 short example options). A plain message would
+end your turn and stall the background RSAT install and genome fetch, which keep
+running only while you stay in tool calls. This overrides the repository
+`SKILL.md` line that asks for names in a normal message. If no question tool is
+available, fall back to a plain message or a short numbered list. Do not bundle them into one question, and do not assume a default
 for any of them. The repository's own `SKILL.md` is the authority on the exact
 option labels and wording — read it and follow it; the summary below is so that
 none of the four is skipped.
@@ -120,7 +125,10 @@ several matrices). More than one matrix per factor, and more than ten motifs, ar
 allowed: the notebook copy then gets the label and colour insertions in
 `references/motif-choice.md`. Logos are shown once, for the choice: after the
 user has chosen, confirm with a single "Running now: ..." line naming only the
-ticked matrices and show no logos (never the excluded matrix). A name that is missing can be replaced or left out.
+ticked matrices and show no logos (never the excluded matrix). A factor with
+only **one** matrix gets no toggle list: ask one short question per factor, or one
+for all such factors together, "scan or leave out" (`Scan` / `Leave out`). Show its
+logo only if the user asks. Toggle lists are for factors with several matrices. A name that is missing can be replaced or left out.
 The repository's `SKILL.md` step 3 has the exact wording.
 
 **2. Which genes.** Free text — a list of gene symbols. Then run the

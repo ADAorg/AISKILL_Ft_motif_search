@@ -69,8 +69,10 @@ duplicate flag in the description.
 - One question per factor that has several matrices, with the factor as the
   header. A factor with more than four matrices is split over consecutive
   questions (`Hnf4a 1/2`, `Hnf4a 2/2`).
-- Factors with a single matrix are grouped, four to a question, so the user can
-  still untick one.
+- Factors with a single matrix get no toggle list: one short single-select
+  question, `Scan` / `Leave out` (several such factors may share one call, one
+  question each, or be named together in one question). Show the logo only if
+  the user asks; the matrix details stay in the description.
 - A call holds four questions; ask further calls in a row for more. It is one
   gate: wait for all the answers before going on.
 - A factor with nothing ticked is left out; say so in the answer and log it as
