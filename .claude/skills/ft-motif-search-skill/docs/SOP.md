@@ -73,7 +73,7 @@ The analysis parameters are fixed so that results from different runs and differ
 
 There are two ways to use the agent, and both do the same analysis. The difference is only in setup.
 
-Running it inside Claude.ai chat needs nothing installed: the agent clones the repository and fetches the reference genome itself. The first run in a fresh session spends about ten minutes on that download. The agent starts it in the background as soon as it has the code, and asks your four questions while it runs, so most of the wait overlaps with your answers. Running it on a machine where the project and the genome already exist skips the download entirely.
+Running it inside Claude.ai chat needs nothing installed: the agent clones the repository and fetches the reference genome itself. The first run in a fresh session spends about ten minutes on that download the first time; it is much quicker if the genome is already in place or the download is fast, and the agent says why. The agent starts it in the background as soon as it has the code, and asks your four questions while it runs, so most of the wait overlaps with your answers. Running it on a machine where the project and the genome already exist skips the download entirely.
 
 Neither route is more capable than the other. Both extract promoters for any gene in the annotation, both scan with the same engine, and both produce the same report. The reference genome is attached to the repository itself, so no route depends on reaching an external database at run time.
 
@@ -155,14 +155,14 @@ Each run writes to its own timestamped folder, so runs never overwrite one anoth
 
 | File | Contents |
 |---|---|
-| HTML report | The full analysis: parameters, motif logos, site map, hits table |
+| HTML report (in the zip) | The full analysis: parameters, motif logos, site map, hits table. Open it in a browser after downloading the zip: its tables are interactive and do not display in a preview inside the Claude app (error "Failed to fetch dynamically imported module"). In chat it is not shown separately; the agent says it is in the zip |
 | Site map (SVG, PNG and PDF) | One lane per promoter, markers for each site. Triangle up = forward strand, triangle down = reverse; marker size reflects significance; TSS at position 0, upstream negative |
 | Hits table (CSV) | One row per site: gene, motif (column `Motif_Name`), strand, position relative to TSS, sequence, score, p-value, genomic coordinates |
 | Raw RSAT output (`.ft`) | The scan as RSAT produced it. The `;` comment lines at the top record the exact parameters — keep them |
-| `run_log.md` | What actually happened in the run: repository version, genome check result, motifs, genes and any gene replacements, promoter window, p-value, whether promoters were re-extracted, every setting that differs from the defaults (or "none"), and anything the agent could not complete. Written on every run |
+| `run_log.md` | What actually happened in the run: repository version, genome check result, motifs, genes and any gene replacements, promoter window, p-value, whether promoters were re-extracted, every setting that differs from the defaults (or "none"), and every item of the agent's closing checklist as done, not done, or done with a caveat in words (it never says nothing was left undone unless every item was checked). Written on every run |
 | `my_settings.yaml` | The choices you made. Share this and a colleague reproduces your run exactly |
 | `run_config.yaml` | Your choices plus the fixed method parameters, as a record of what produced the report |
-| `requested_changes.md` | Every change you asked for beyond the four questions, with what was done: applied, refused, not possible here, or needing the owner. A visual change applied directly to the site map is logged by the tool that made it, from what it actually changed, not written from memory. Written on every run, even when it only says that nothing was asked |
+| `requested_changes.md` | Every change you asked for beyond the four questions, with what was done: applied, refused, not possible here, or needing the owner, and who proposed each one (your own wording, quoted, or a suggestion of the agent). A visual change applied directly to the site map is logged by the tool that made it, from what it actually changed, not written from memory. Written on every run, even when it only says that nothing was asked |
 
 Every output file carries the same fixed label from the notebook in its name, whatever factors and genes you chose; the contents are those of your run. With the site map, the agent adds a short note, "Things to know about the outputs", saying this and what the hits table holds.
 

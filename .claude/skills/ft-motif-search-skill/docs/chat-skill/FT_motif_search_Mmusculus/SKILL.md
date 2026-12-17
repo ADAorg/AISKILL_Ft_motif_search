@@ -68,8 +68,9 @@ controlled, so the results would not be reproducible or comparable. Then:
 
 Do steps 1 and 2 (clone, read the repository skill). Then start steps 3 and 3b
 **in the background, in parallel**, and ask the four questions below while they
-run. Setup takes about ten minutes and the user's answers take a minute or two,
-so otherwise those minutes are simply lost. Tell the user that setup is running
+run. Setup takes about ten minutes the first time (the genome download is most of
+it; it can be much quicker, see *Fetch and verify the genome*) and the user's
+answers take a minute or two, so otherwise those minutes are simply lost. Tell the user that setup is running
 in the background and that you will ask four questions meanwhile. Say it with
 these words, not a paraphrase: "While those run, I'll ask you four questions:
 transcription factors (any CIS-BP mouse TF), genes, promoter window and
@@ -158,7 +159,8 @@ them, verifies them against the published checksums, and leaves them bgzipped.
 
 So **the full analysis runs here**, including promoter extraction for genes that
 have never been scanned before. The only cost is the first fetch: roughly
-900 MB and about ten minutes, once per session. Tell the user it is running
+900 MB and about ten minutes the first time, once per session; much less if the
+genome is already in place or the download is quick. Tell the user it is running
 rather than going quiet.
 
 Do not substitute a different genome, a different annotation source, or
@@ -193,10 +195,16 @@ Expected times, so the messages are consistent:
 |---|---|
 | Clone | seconds |
 | Install RSAT | a few minutes |
-| Fetch the genome (first run in a session only, about 900 MB) | about ten minutes |
+| Fetch the genome (first run in a session only, about 900 MB) | about ten minutes the first time; much faster if the genome is already cached or the download is quick |
 | Install Quarto (pinned, from PyPI) | about half a minute (measured: 33 s) |
-| Scan and render, for thirty to forty promoters | a few minutes |
+| Scan and render, for thirty to forty promoters | a few minutes (not measured for other sizes; say it may take longer) |
 | Anything else | no time has been measured: say it may take a while, and do not quote a number |
+
+**Before any foreground render or other long step, say in one line what is about
+to run and roughly how long** (use the table; for anything not in it, say it may
+take a while). Prefer background plus polling for anything that can exceed the
+300-second limit, and never run such a step in the foreground with a time limit
+and tell the user afterwards.
 
 Do not invent a time for a stage that is not in the table. When the real time of
 a stage has been measured, put it in the table.
@@ -241,7 +249,7 @@ setsid nohup bash -c '
   ./bin/micromamba create -y -n rsat -c bioconda -c conda-forge "rsat-core=2026.10.08"
   ./bin/micromamba clean --all -y
   echo "STAGE python start"
-  python3 -m pip install --break-system-packages "pyranges<1" pyfaidx biopython logomaker itables session-info pyyaml nbformat nbclient ipykernel jupyter-client cairosvg "quarto-cli==1.11.9"
+  python3 -m pip install --break-system-packages "pyranges<1" pyfaidx biopython logomaker itables==2.6.1 session-info pyyaml nbformat nbclient ipykernel jupyter-client cairosvg "quarto-cli==1.11.9"
   echo "STAGE rsat done"
 ' > /home/claude/rsat_install.log 2>&1 &
 export RSAT_ENV=/home/claude/mm/root/envs/rsat
@@ -302,7 +310,17 @@ setsid nohup bash -c '
 ```
 
 About 900 MB and ten minutes on a fresh session; say so rather than going
-quiet. The files stay bgzipped — do not decompress them, there is not enough
+quiet. That figure is an estimate for the first download and is not a fixed
+cost. `fetch_genome.sh` does nothing if the plain genome is already in place
+("plain genome already present") or if the compressed files are already there and
+pass the checksum ("compressed genome already present and verified"); otherwise
+it only downloads, so the time is the download speed. The checks that follow
+(`SHA256SUMS`, `check_genome.py`, `prefilter_gff.py`) take little time. If the step
+finishes much faster than ten minutes, say so in one line and give the reason
+that `genome_fetch.log` shows (already present, or a quick download), then report
+the checks that passed in one line (for example "checksums OK, genome check passed,
+annotation filtered"), so that a fast finish is not read as something skipped. Do
+not give a reason the log does not show. The files stay bgzipped — do not decompress them, there is not enough
 disk for that and the `.fai`/`.gzi` indexes make it unnecessary. If
 `check_genome.py` fails, the job stops there (`set -e`) and there is no
 `STAGE genome done` line: let it refuse and fetch again; never scan against a
@@ -349,14 +367,23 @@ repository skill writes script paths from the repository root, which here is
 `/home/claude/ftmotif`.
 
 Write outputs to `/home/claude/runs/<timestamp>/`, never into the clone. Set up
-the notebook copy there as the repository skill's step 7 says, then run it with
-these set:
+the notebook copy there as the repository skill's step 7 says. Tell the user in
+one line that the scan and report are about to run and may take a few minutes,
+then run the render detached and check it in rounds (see *Keeping the user
+informed*), not in the foreground:
 
 ```bash
 cd /home/claude/runs/<timestamp>
-FTMOTIF_RESULTS="$PWD" FTMOTIF_PROJECT=/home/claude/ftmotif QUARTO_PYTHON="$(command -v python3)" \
-    quarto render notebook.ipynb --to html --execute --output notebook_report.html
+setsid nohup bash -c '
+  echo "STAGE render start"
+  FTMOTIF_RESULTS="$PWD" FTMOTIF_PROJECT=/home/claude/ftmotif QUARTO_PYTHON="$(command -v python3)" \
+      quarto render notebook.ipynb --to html --execute --output notebook_report.html
+  echo "STAGE render exit $?"
+' > render.log 2>&1 &
 ```
+
+Wait for `STAGE render exit 0`. Any other exit code is a failure to report, not a
+reason to render again in the foreground.
 
 `FTMOTIF_RESULTS` keeps the outputs out of the clone's `Results/`. `FTMOTIF_PROJECT`
 is needed because the run directory is outside the clone; without it the
@@ -380,8 +407,15 @@ python /home/claude/ftmotif/.claude/skills/ft-motif-search-skill/scripts/package
 ```
 
 Show the script's `OK` output (zip path and file list) and the `verify_run.py`
-lines in the reply. Hand back the HTML report and `requested_changes.md` as files
-too, next to the site map, whether or not a zip was built.
+lines in the reply. Hand back `requested_changes.md` as a file next to the site
+map, whether or not a zip was built. **Do not hand back the HTML report as a
+separate file or preview it:** say that it is inside the zip. Add this warning
+once, in the same message: the report's tables are interactive and only show
+after the zip is downloaded and the HTML report is opened in a browser; a
+preview inside Claude (the `.ipynb` or the HTML) fails with "Failed to fetch
+dynamically imported module", because that viewer blocks the module the tables
+need. If no zip was built, say that the report exists in the run and comes in
+the zip if the user asks for it.
 
 ## Checklist before finishing
 
@@ -389,7 +423,12 @@ Walk this before reporting back. It is an instruction, not documentation: check
 each item against what actually happened in this session.
 
 **Any item that cannot be ticked must be reported to the user**, naming which
-one and why. An unticked box nobody is told about is the failure this checklist
+one and why. In `run_log.md`, list every item of both checklists as done, not
+done, or done with a caveat, with the caveat in words (for example "report built,
+but two scripts load from the web"), by passing them to `runconfig.py --log
+--checklist <file>`; the repository's `references/run-records.md` gives the file
+format. Never write that no items were left unticked unless the list was checked
+item by item. An unticked box nobody is told about is the failure this checklist
 exists to prevent — silence reads as success.
 
 This skill owns getting the code and environment in place; the repository's own
@@ -409,12 +448,15 @@ check and the outputs. Do not duplicate those here — walk that one too.
 - [ ] All four choices taken from the user — transcription factors (each name checked with `check_motifs.py`, matrices chosen from a toggled list), genes, upstream window, p-value — and the window and threshold reported, flagged where not 2 kb and 1e-4
 - [ ] Every requested gene present in the scanned set; a missing gene stopped the run rather than being scanned around
 - [ ] Outputs written to `/home/claude/runs/<timestamp>/` (notebook run with `FTMOTIF_RESULTS` set to it), nothing written into the clone
-- [ ] Before each stage the user was told what was starting and whether it takes time; stages that can exceed a minute ran in the background and were checked in rounds of at most 4 minutes, with a message after each round; no single command ran past 300 seconds
+- [ ] Before each stage, including the render, the user was told in one line what was starting and roughly how long; stages that can exceed a minute (the render too) ran in the background and were checked in rounds of at most 4 minutes, with a message after each round; no single command ran past 300 seconds
 - [ ] Notebook executed once, by `quarto render` only, with `FTMOTIF_RESULTS` and `FTMOTIF_PROJECT` set; if the clone changed it was discarded and cloned again, not repaired with git
 - [ ] `verify_run.py` passed, and its lines were shown in the reply, or its failures were reported to the user
 - [ ] The zip was not built until the user chose `Build the zip` in step 8 of the repository skill; it was built last, from the final state, by `package_results.py` (rebuilt if a change came after), and its `OK` output shown in the reply
 - [ ] The step 8 question was asked after the site map and again after every figure change, until the user chose the zip or stopped
-- [ ] `requested_changes.md` written on this run (even if empty of requests) as the repository skill's `references/run-records.md` says, and returned to the user as its own file
+- [ ] The HTML report was not handed back as a separate file or previewed; the reply says it is in the zip and carries the one warning to download the zip and open the HTML in a browser
+- [ ] `requested_changes.md` written on this run (even if empty of requests) as the repository skill's `references/run-records.md` says (each change with who proposed it, and the user's own wording quoted where it was theirs), and returned to the user as its own file
+- [ ] `run_log.md` lists every checklist item as done, not done, or done with a caveat in words; it says nothing was left unticked only if the list was walked item by item
+- [ ] The genome step's real duration was reported against the "about ten minutes" estimate, with the reason the log shows if it was much faster, and the checks that passed in one line
 - [ ] No genome, API or sequence source substituted for the ones the repository specifies
 - [ ] Any out-of-scope request (other species, orthologues, other matrices, genomes or scanners, "exploratory" runs) was refused with the warning line and the ada@gimm.pt contact, nothing of it was run, no workaround or alternative source was named, it was logged in `requested_changes.md`, and it was offered as feedback at the end
 

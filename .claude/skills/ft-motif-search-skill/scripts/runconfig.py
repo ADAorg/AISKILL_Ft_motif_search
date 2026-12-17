@@ -330,13 +330,17 @@ def _git_state(repo: Path) -> str:
 
 def write_run_log(cfg: dict, path: str | Path, *, promoters: str, genome_check: str,
                   repo: str | Path = ".", replaced: list[str] | None = None,
-                  unticked: list[str] | None = None, annotation: str | None = None) -> Path:
+                  unticked: list[str] | None = None, annotation: str | None = None,
+                  checklist: list[tuple[str, str]] | None = None) -> Path:
     """Write run_log.md: what was run, what differs from the defaults, what was not ticked.
 
     promoters is "re-extracted" or "reused:<path to FASTA>". Written on every
     run, not only when something changed, so a missing log is never mistaken
     for "no changes". annotation is the GFF file the notebook read (the full
     genomic.gff or the prefilter_gff.py output); recorded so the log says which.
+    checklist is a list of (status, text) with status "done", "not done" or
+    "caveat"; it is written item by item, and the not-ticked section is built
+    from it. Without a checklist the log says it was not checked item by item.
     """
     if promoters == "re-extracted":
         prom = "re-extracted from the genome in this run"
@@ -377,9 +381,40 @@ def write_run_log(cfg: dict, path: str | Path, *, promoters: str, genome_check: 
     else:
         lines.append("None — every setting is at its default.")
     lines += ["", "## Checklist items not ticked", ""]
-    lines += [f"- {u}" for u in unticked] if unticked else ["None."]
+    open_items = list(unticked or [])
+    open_items += [f"{t} ({'not done' if st == 'not done' else 'done with a caveat'})"
+                   for st, t in (checklist or []) if st != "done"]
+    if open_items:
+        lines += [f"- {u}" for u in open_items]
+    elif checklist:
+        lines.append(f"None — all {len(checklist)} items were checked and are done.")
+    else:
+        lines.append("Not checked item by item: no checklist was supplied to this log.")
+    if checklist:
+        lines += ["", "## Checklist, item by item", "", "| Status | Item |", "|---|---|"]
+        label = {"done": "done", "not done": "**not done**", "caveat": "**done with a caveat**"}
+        lines += [f"| {label[st]} | {t.replace('|', '/')} |" for st, t in checklist]
     path.write_text("\n".join(lines) + "\n")
     return path
+
+
+def read_checklist(path: str | Path) -> list[tuple[str, str]]:
+    """Read a checklist file: one item per line, `done | <item>`,
+    `not done | <item> — <reason>` or `caveat | <item> — <caveat in words>`."""
+    out = []
+    for n, raw in enumerate(Path(path).read_text().splitlines(), 1):
+        if not raw.strip() or raw.lstrip().startswith("#"):
+            continue
+        st, sep, text = raw.partition("|")
+        st, text = st.strip().lower(), text.strip()
+        if not sep or st not in ("done", "not done", "caveat") or not text:
+            raise ValueError(f"{path} line {n}: expected 'done|not done|caveat | <item>'")
+        if st != "done" and "—" not in text and " - " not in text:
+            raise ValueError(f"{path} line {n}: an item that is {st} needs its reason or caveat in words")
+        out.append((st, text))
+    if not out:
+        raise ValueError(f"{path}: the checklist is empty")
+    return out
 
 
 def main() -> int:
@@ -396,6 +431,9 @@ def main() -> int:
                     help="(--log) gene check outcomes, e.g. Nrf2=Nfe2l2 Foo=dropped")
     ap.add_argument("--unticked", nargs="*", default=[], metavar="ITEM",
                     help="(--log) checklist items that could not be ticked, with the reason")
+    ap.add_argument("--checklist", metavar="FILE",
+                    help="(--log) every checklist item, one per line: 'done | item', "
+                         "'not done | item — reason' or 'caveat | item — caveat in words'")
     ap.add_argument("--repo", default=".", metavar="PATH", help="(--log) repository root")
     ap.add_argument("--annotation", metavar="FILE",
                     help="(--log) GFF the notebook read, e.g. genomic.refseq_select_mrna.gff")
@@ -421,7 +459,8 @@ def main() -> int:
             p = write_run_log(cfg, Path(args.log) / "run_log.md", promoters=args.promoters,
                               genome_check=args.genome_check, repo=args.repo,
                               replaced=[r.replace("=", " → ") for r in args.replaced],
-                              unticked=args.unticked, annotation=args.annotation)
+                              unticked=args.unticked, annotation=args.annotation,
+                              checklist=read_checklist(args.checklist) if args.checklist else None)
         except (LockedSettingError, FileNotFoundError, ValueError) as e:
             print(f"{e}", file=sys.stderr)
             return 1
