@@ -127,7 +127,7 @@ The agent asks for four things, one at a time, and waits for each answer. Answer
 
 Before scanning, the agent checks every symbol against the annotation. If any symbol has no canonical (RefSeq Select) transcript, it stops and lists them with a UniProt link for each.
 
-Gene symbols change over time, and the alternative name is usually one click away in UniProt. The agent asks in a box whether you give replacement names or leave the missing ones out and continue; it re-checks any replacement and never drops a gene silently. If your list holds a name from another organism, the agent gives the out-of-scope warning and then a box: run with your other genes (it names them) or type the list again; the same applies to transcription factors.
+Gene symbols change over time, and the alternative name is usually one click away in UniProt. The agent asks in a box whether you give replacement names or leave the missing ones out and continue; it re-checks any replacement and never drops a gene silently. If your list holds a name from another organism, the agent gives the out-of-scope warning, then one line for each such name saying what the check found (for example that it is not in the CIS-BP mouse table) with a UniProt link restricted to mouse, to look up the mouse symbol, and then a box: run with your other genes (it names them) or type the list again; the same applies to transcription factors.
 
 A symbol can be missing for several reasons: it has been renamed; it is a human symbol rather than a mouse one (mouse symbols are capitalised as `Hmox1`, not `HMOX1`); it is a pseudogene or non-coding gene with no mRNA; or it is misspelled.
 

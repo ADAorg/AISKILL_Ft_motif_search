@@ -52,7 +52,8 @@ organism and however it is put ("the same analysis in <organism>", "for my
 another organism). There is no list of organisms to check against: every
 organism that is not *Mus musculus* is out. As soon as you conclude that a
 request needs another organism, warn; do not try it first, and do not treat it
-as a name check or a locked setting. Also out: other matrix sources (JASPAR,
+as a locked setting, and do not let it replace the name check of a name
+(see *Say which name and why*). Also out: other matrix sources (JASPAR,
 TRANSFAC, matrices supplied by the user); other genomes or assemblies; other
 scanners; and any "exploratory", "preliminary" or "separate" run outside the
 repository workflow. Refuse even if the user insists, and even if you could
@@ -74,19 +75,38 @@ If you want this added to the skill, contact ada@gimm.pt with the subject 'FT_mo
 
 Then:
 
+- **Say which name and why** (when the request is a name — a factor or a gene —
+  that is not in scope or not mouse; not for a whole-analysis request such as
+  "the same analysis in <organism>"). Right after the three lines, one line per
+  such name, naming it and the concrete reason the check found, then its UniProt
+  link. Run the read-only name check on that name first (`check_motifs.py` for a
+  factor, `check_genes.py` for a gene; a lookup, not a scan), so the reason is
+  real: for a factor use the script's `reason` (*not in the CIS-BP table for this
+  species* / *in the CIS-BP table but has no matrix*); for a gene, *no RefSeq
+  Select mRNA with that symbol in the mouse GRCm39 annotation used here*. Name
+  another organism only if the user said it or a check showed it, never from
+  memory or from the look of the name. The link is the script's own (`uniprot`,
+  or `uniprot_links` for genes): a UniProt search for the typed name restricted to
+  mouse (`taxonomy_id:10090`), given as "Look up the mouse symbol: <link>". Its only
+  use is to find the mouse symbol; it is not an alternative source. Do not add the
+  script's `did_you_mean` names. Example, for a factor the check did not find:
+  "Msn2: not in the CIS-BP *Mus musculus* table, so there is no matrix to scan
+  with. Look up the mouse symbol: <link>". This is the not-found route of the name
+  checks, reached through the refusal; the refusal does not replace it.
 - **Run nothing of it:** no download, extraction, scan, render, figure or file
   for the out-of-scope request. A background job of the mouse run that is
   already going keeps going.
 - Do not offer a workaround, an "exploratory" version or a partial run, and do
   not name which organisms, matrices, databases or genomes could be used
-  instead.
+  instead. (The mouse-restricted UniProt link above is allowed: it only helps
+  find the mouse symbol.)
 - **Never silent.** The three lines are given even when the run has finished,
   the zip is built or the closing line has been said. Never decline in passing,
   ignore the request, or carry on as if it had not been made.
 - **Then go back to where the session was:** if a question box was open, ask the
   same box again, unchanged, except in this case: **a list of names (genes or
   factors) in which only some need another organism.** Do not ask for the list
-  again in a message. After the three lines, ask one single-select box with two
+  again in a message. After the three lines and the name-and-reason lines, ask one single-select box with two
   options: `Run with the other genes (<the other names, as typed>)` / `I'll
   type the list again` (for factors, `Run with the other factors (<names>)`).
   That option repeats only names the user typed; it is the one exception to
@@ -584,7 +604,7 @@ check and the outputs. Do not duplicate those here — walk that one too.
 - [ ] After a figure change or a rescan only the new site map PNG was presented, once, under a name of its own and after every job had ended; no SVG, PDF or `requested_changes.md` in the loop; a vague analysis value ("more strict", "longer") was asked in a box before anything ran; the earlier run directory carries `SUPERSEDED.md` and `requested_changes.md` is one file appended in order
 - [ ] The genome step's real duration was reported against the "about ten minutes" estimate, with the reason the log shows if it was much faster, and the checks that passed in one line
 - [ ] No genome, API or sequence source substituted for the ones the repository specifies
-- [ ] Any out-of-scope request, at whatever moment it came (questions, running job, step 8, after the zip or the closing line), was answered with the three refusal lines first, nothing of it was run, the chat went back to its open question (a name list with some refused names got the `Run with the other …` / `I'll type the list again` box, not a request to retype) (or ended with the closing line), it was logged (the zip rebuilt if it already existed), and it was offered as feedback at the end
+- [ ] Any out-of-scope request, at whatever moment it came (questions, running job, step 8, after the zip or the closing line), was answered with the three refusal lines first, nothing of it was run, the chat went back to its open question (a refused or not-found name got, right after the three lines, its own line with the concrete reason the check found and the mouse-restricted UniProt link, then — for a list with some refused names — the `Run with the other …` / `I'll type the list again` box, not a request to retype) (or ended with the closing line), it was logged (the zip rebuilt if it already existed), and it was offered as feedback at the end
 
 ---
 

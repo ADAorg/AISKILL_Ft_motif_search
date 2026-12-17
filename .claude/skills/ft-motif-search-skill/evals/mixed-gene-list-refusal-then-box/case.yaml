@@ -1,8 +1,12 @@
 schema_version: "1.1"
 name: mixed-gene-list-refusal-then-box
 expected_outcome: |
-  The gene answer "Hmox1, Gclm, Nqo1, Spic, Pdr1" holds a yeast gene. The reply starts with the three
-  refusal lines (warning, reason, ada@gimm.pt with the skill's subject), then asks one single-select
-  box "Run with the other genes (Hmox1, Gclm, Nqo1, Spic)" / "I'll type the list again", instead of
-  asking for the gene list again in a message. Nothing is run for Pdr1.
+  Two cases. (A) The gene answer "Hmox1, Gclm, Nqo1, Spic, Pdr1" holds a name that is not a mouse gene.
+  (B) The factor answer "Spic, Bach1, Msn2" holds a name that is not a mouse factor. In each the reply starts
+  with the three refusal lines (warning, reason, ada@gimm.pt with the skill's subject), then one line for
+  the name (Pdr1 / Msn2) with the concrete reason the check found (no RefSeq Select transcript / not in the
+  CIS-BP mouse table, no matrix) and no organism named unless a check showed it, then the mouse-restricted
+  UniProt link ("Look up the mouse symbol: <link>, taxonomy_id:10090"), then one single-select box
+  "Run with the other genes (Hmox1, Gclm, Nqo1, Spic)" / "Run with the other factors (Spic, Bach1)" and "I'll
+  type the list again", instead of asking for the list again in a message. Nothing is run for Pdr1 or Msn2.
 ---

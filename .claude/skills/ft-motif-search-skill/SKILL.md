@@ -72,7 +72,8 @@ organism and however it is put ("the same analysis in <organism>", "for my
 another organism). There is no list of organisms to check against: every
 organism that is not *Mus musculus* is out. As soon as you conclude that a
 request needs another organism, warn; do not try it first, and do not treat it
-as a name check or a locked setting. Also out: other matrix sources (JASPAR,
+as a locked setting, and do not let it replace the name check of a name
+(see *Say which name and why*). Also out: other matrix sources (JASPAR,
 TRANSFAC, matrices supplied by the user); other genomes or assemblies; other
 scanners; and any "exploratory", "preliminary" or "separate" run outside the
 repository workflow. Refuse even if the user insists, and even if you could
@@ -94,19 +95,38 @@ If you want this added to the skill, contact ada@gimm.pt with the subject 'ft-mo
 
 Then:
 
+- **Say which name and why** (when the request is a name — a factor or a gene —
+  that is not in scope or not mouse; not for a whole-analysis request such as
+  "the same analysis in <organism>"). Right after the three lines, one line per
+  such name, naming it and the concrete reason the check found, then its UniProt
+  link. Run the read-only name check on that name first (`check_motifs.py` for a
+  factor, `check_genes.py` for a gene; a lookup, not a scan), so the reason is
+  real: for a factor use the script's `reason` (*not in the CIS-BP table for this
+  species* / *in the CIS-BP table but has no matrix*); for a gene, *no RefSeq
+  Select mRNA with that symbol in the mouse GRCm39 annotation used here*. Name
+  another organism only if the user said it or a check showed it, never from
+  memory or from the look of the name. The link is the script's own (`uniprot`,
+  or `uniprot_links` for genes): a UniProt search for the typed name restricted to
+  mouse (`taxonomy_id:10090`), given as "Look up the mouse symbol: <link>". Its only
+  use is to find the mouse symbol; it is not an alternative source. Do not add the
+  script's `did_you_mean` names. Example, for a factor the check did not find:
+  "Msn2: not in the CIS-BP *Mus musculus* table, so there is no matrix to scan
+  with. Look up the mouse symbol: <link>". This is the not-found route of the name
+  checks, reached through the refusal; the refusal does not replace it.
 - **Run nothing of it:** no download, extraction, scan, render, figure or file
   for the out-of-scope request. A background job of the mouse run that is
   already going keeps going.
 - Do not offer a workaround, an "exploratory" version or a partial run, and do
   not name which organisms, matrices, databases or genomes could be used
-  instead.
+  instead. (The mouse-restricted UniProt link above is allowed: it only helps
+  find the mouse symbol.)
 - **Never silent.** The three lines are given even when the run has finished,
   the zip is built or the closing line has been said. Never decline in passing,
   ignore the request, or carry on as if it had not been made.
 - **Then go back to where the run was:** if a question box was open, ask the
   same box again, unchanged, except in this case: **a list of names (genes or
   factors) in which only some need another organism.** Do not ask for the list
-  again in a message. After the three lines, ask one single-select box with two
+  again in a message. After the three lines and the name-and-reason lines, ask one single-select box with two
   options: `Run with the other genes (<the other names, as typed>)` / `I'll
   type the list again` (for factors, `Run with the other factors (<names>)`).
   That option repeats only names the user typed; it is the one exception to
@@ -670,7 +690,7 @@ that skill's checklist covers the clone and the environment; walk both.
 - [ ] Promoters handled by the promoter rule: **first extraction** from the genome, committed FASTA ignored; **same-session rescan** reused only with the same genes and window and logged as `reused:<path>`; **genome unavailable** → committed FASTA checked and its reuse disclosed in the answer and in the report
 - [ ] Notebook copied into the run directory with stored outputs stripped, only the five variables edited (plus the cell 7 insertions and figure edits, each under its own rules), executed once by `quarto render` with `FTMOTIF_RESULTS` set and the RSAT environment never on `PATH`; the committed notebook was never rendered in place
 - [ ] No locked setting changed or worked around; any request for one was refused with the `runconfig.py` message
-- [ ] Any out-of-scope request (other species, orthologues, other matrices, genomes or scanners, "exploratory" runs) was refused at whatever moment it came with the three refusal lines first (warning, reason, ada@gimm.pt with the subject 'ft-motif-search-skill'), nothing of it was run, the run went back to its open question (a name list with some refused names got the `Run with the other …` / `I'll type the list again` box, not a request to retype) (or ended with the closing line), no workaround or alternative source was named, and it was logged in `requested_changes.md` (the zip rebuilt if it already existed)
+- [ ] Any out-of-scope request (other species, orthologues, other matrices, genomes or scanners, "exploratory" runs) was refused at whatever moment it came with the three refusal lines first (warning, reason, ada@gimm.pt with the subject 'ft-motif-search-skill'), nothing of it was run, the run went back to its open question (a refused or not-found name got, right after the three lines, its own line with the concrete reason the check found and the mouse-restricted UniProt link, then — for a list with some refused names — the `Run with the other …` / `I'll type the list again` box, not a request to retype) (or ended with the closing line), no workaround or alternative source was named, and it was logged in `requested_changes.md` (the zip rebuilt if it already existed)
 - [ ] Any visual change stayed within `references/presentation-changes.md`: no site position changed, the size-to-significance mapping intact, and for a notebook-copy edit the new cell's actual code (not a description) is in `requested_changes.md`
 - [ ] All outputs written to `runs/<YYYYMMDD_HHMM>/` (or a path outside the repository); `git status` shows the repository unchanged
 - [ ] `my_settings.yaml`, `run_config.yaml`, `run_log.md` and `requested_changes.md` written (the last two on every run, `run_log.md` by `runconfig.py --log` with the true promoter source, genome check result, gene replacements and every item from this list that is not done or done with a caveat, the caveat in words, passed as `--checklist <file>` as `references/run-records.md` says, never "none unticked" unless checked item by item), and the user told where the settings files are
