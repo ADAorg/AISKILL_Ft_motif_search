@@ -209,7 +209,11 @@ step 4. Never suggest a default set or pre-select; which motifs are scanned is
 the user's scientific choice. Read `references/motif-choice.md` and follow it:
 
 - **3a.** Ask for the names in a plain message, then run
-  `scripts/check_motifs.py Data/Mus_musculus_*_CISBP --tfs ...`. A name that is
+  `scripts/check_motifs.py Data/Mus_musculus_*_CISBP --tfs ...`. Report the
+  result first, as its own block before the matrix list: one line per problem,
+  each starting with `⚠️`, even for a single problem, or the line "No problems
+  found with the names you gave." when there is none (`references/motif-choice.md`
+  has the wording). A name that is
   not in CIS-BP, or is listed without a matrix, is missing: **stop**, give the
   UniProt link and close names, and offer replacement names or leaving it out.
   Never drop a factor silently.
@@ -302,7 +306,7 @@ runs/<YYYYMMDD_HHMM>/
 ├── notebook_report.html           # the rendered report
 ├── promoters_sequences.fasta
 ├── motif_logos/                   # PNG logos shown in step 3b (not part of the zip contract)
-├── motifs_coordinates_<name>.csv  # hits table
+├── motifs_coordinates_<name>.csv  # hits table (has a Motif_Name column)
 ├── matrix_scan/
 │   ├── scanmotif_<name>.ft        # raw RSAT output, ';' header intact
 │   └── sitemap_<name>.{svg,png,pdf}
@@ -425,6 +429,17 @@ and PDF are what they keep. The final message shows only the result: the site
 map and the summary. Do not show the motif logos again (not the files in
 `motif_logos/`, not the logo figures in the rendered report or the notebook
 output); they were shown once, in step 3b, for the choice.
+
+Between the summary and the question, add this note, in these words and no
+others, headed **Things to know about the outputs**:
+
+- *Hits table:* one row per site, with the motif name (`Motif_Name`), its
+  sequence, position in the promoter, distance to the TSS, genomic coordinates and
+  p-value.
+- *File names:* the notebook gives every output file the same fixed label, whatever
+  factors and genes you chose; the contents are those of this run.
+
+Do not name the label, and do not add other notes.
 
 Then ask one single-select question: *"What would you like to do next?"*
 

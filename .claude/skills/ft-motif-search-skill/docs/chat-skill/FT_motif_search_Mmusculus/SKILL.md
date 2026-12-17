@@ -105,10 +105,14 @@ none of the four is skipped.
 symbols written like CIS-BP's `TF_Name` (e.g. Spic, Nfe2l2, Bach1). Any factor
 with a matrix in the CIS-BP *Mus musculus* collection can be scanned for; there is
 no curated list, so do not offer or pre-select any. Run the repository's
-`.claude/skills/ft-motif-search-skill/scripts/check_motifs.py` and, if a name does
-not resolve (not in the table, or in the table with no matrix), stop, show which
-ones with the UniProt link it generates for each and its `did_you_mean` names, and
-ask for replacements, exactly as for genes. Re-check. Then show each factor's
+`.claude/skills/ft-motif-search-skill/scripts/check_motifs.py`. Report its result
+first, as a separate block before the matrix list: one line per problem, each
+starting with `⚠️` (also when there is only one), or the single line "No problems
+found with the names you gave." when there are none, so the user can see the check
+ran. If a name does not resolve (not in the table, or in the table with no
+matrix), the lines carry the UniProt link it generates for each and its
+`did_you_mean` names; stop and ask for replacements, exactly as for genes.
+Re-check and show the block again. Then show each factor's
 matrices (length, level, direct or inferred, duplicate flag) with their logos
 and ask which to scan as a toggled list (multi-select, one question per factor with
 several matrices). More than one matrix per factor, and more than ten motifs, are

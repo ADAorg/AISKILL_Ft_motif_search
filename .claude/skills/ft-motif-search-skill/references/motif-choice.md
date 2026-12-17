@@ -27,6 +27,16 @@ notebook's thresholds), `tf_status` (`D` direct evidence, `I` inferred from a
 homologous factor), the motif type and source, and whether it duplicates an
 earlier matrix of the same factor, forward or reverse complement.
 
+**Report the check as its own block, before anything else.** Right after the
+check, and before the matrix list in 3b, send one message that holds only the
+result of the name check, as a separate block: one line per problem, each line
+starting with `⚠️` and naming the factor and the problem (not in CIS-BP / in
+CIS-BP with no matrix, then its UniProt link and any close names). Show the block
+even when there is a single problem. When there is no problem, send the single
+line *"No problems found with the names you gave."*, so the user can see that the
+check ran. Do not fold the problems into the matrix list or into a paragraph.
+Send the block again after every re-check of replacement names.
+
 **If any name is missing**, stop, exactly as for genes in step 4. A name is
 missing when it is not in the CIS-BP table, or when it is in the table with
 **no matrix** (`Motif_ID` is `.`): nothing can be scanned for it, and the
