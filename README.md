@@ -23,7 +23,7 @@ Scans the promoters of any gene panel you provide for binding sites of the trans
 (CIS-BP matrices), and produces a site map and a coordinate table.
 
 The analysis can be run two ways: directly through the notebook, or through the **Claude agent** bundled
-with this repository, which asks which motifs and genes you want, checks the gene symbols against the
+with this repository, which asks which transcription factors and genes you want, checks the gene symbols against the
 annotation before running, and packages the report. See [The Claude agent](#the-claude-agent).
 
 **What the notebook does**
@@ -284,7 +284,7 @@ The agent will:
 
 1. Verify the genome is complete and the annotation release is the expected one, and refuse to run otherwise;
    then prefilter the annotation to its RefSeq Select records, so the run fits in a few hundred MB of RAM.
-2. Ask which transcription factor motifs to scan, in an option box (one or more of the available motifs).
+2. Ask which transcription factors to scan (any CIS-BP mouse TF, by name), check the names, then ask which of their matrices to scan in a toggled list.
 3. Ask for your gene symbols and check each against the RefSeq Select transcripts, in seconds rather than
    the minute a full GFF parse costs.
 4. **Stop and tell you which symbols were not found**, with a UniProt link for each, and wait for replacements.

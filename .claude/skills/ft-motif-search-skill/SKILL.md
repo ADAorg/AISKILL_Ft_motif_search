@@ -99,7 +99,7 @@ fails.
 
 Follow these in order. Steps 3, 4, 5, 6 and 8 are conversation gates: ask,
 stop, and wait for the user's answer before going on. Ask one question at a
-time, in this order: motifs, genes, promoter length, p-value, then (after
+time, in this order: transcription factors, genes, promoter length, p-value, then (after
 showing the site map) what to do next.
 
 **Ask with an option box whenever the answer is a choice.** Use the client's

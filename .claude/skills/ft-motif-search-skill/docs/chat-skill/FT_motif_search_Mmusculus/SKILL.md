@@ -33,7 +33,11 @@ Do steps 1 and 2 (clone, read the repository skill). Then start steps 3 and 3b
 **in the background, in parallel**, and ask the four questions below while they
 run. Setup takes about ten minutes and the user's answers take a minute or two,
 so otherwise those minutes are simply lost. Tell the user that setup is running
-in the background and that you will ask four questions meanwhile.
+in the background and that you will ask four questions meanwhile. Say it with
+these words, not a paraphrase: "While those run, I'll ask you four questions:
+transcription factors (any CIS-BP mouse TF), genes, promoter window and
+p-value." Never call the first question "motifs": the user names transcription
+factors, and the motifs (matrices) are chosen afterwards from the toggled list.
 
 - Start each job with `setsid nohup`, as shown in steps 3 and 3b. A job started
   as part of an ordinary command can be killed when that command ends or times
@@ -60,7 +64,7 @@ for any of them. The repository's own `SKILL.md` is the authority on the exact
 option labels and wording — read it and follow it; the summary below is so that
 none of the four is skipped.
 
-**1. Which motifs.** Free text: the user names the transcription factors, as mouse
+**1. Which transcription factors.** Free text: the user names the transcription factors, as mouse
 symbols written like CIS-BP's `TF_Name` (e.g. Spic, Nfe2l2, Bach1). Any factor
 with a matrix in the CIS-BP *Mus musculus* collection can be scanned for; there is
 no curated list, so do not offer or pre-select any. Run the repository's
