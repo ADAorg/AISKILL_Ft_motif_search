@@ -1,16 +1,16 @@
 ---
-name: motif-scan-from-github
+name: FT_motif_search_Mmusculus
 description: Fetch the AISKILL_Ft_motif_search repository from GitHub and run it here in chat — install RSAT, scan promoters for transcription factor binding motifs with matrix-scan, and produce the report and site map. Use this skill whenever the user wants to run the promoter motif search, scan promoters for TF motifs, re-render the motif report, rescan the same genes with a different motif or p-value (the promoter FASTA from this session's earlier run may be reused for that, only with the same genes and window; the first extraction always comes from the genome), or asks to pull the motif-search repo and work with it, without having a local checkout. Also use it for questions about how that workflow operates.
 model: sonnet
 metadata:
-  display-name: "Motif Scan from GitHub"
+  display-name: "FT_motif_search_Mmusculus"
   version: "1.0.0"
   updated: "2026-12-14"
   repository: "https://github.com/ADAorg/AISKILL_Ft_motif_search"
   companion: "ft-motif-search-skill, which lives inside the repository"
 ---
 
-# Motif Scan from GitHub
+# FT_motif_search_Mmusculus
 
 Clone the AISKILL_Ft_motif_search repository, set up RSAT, and run the
 scan — inside this chat session, with no local checkout.

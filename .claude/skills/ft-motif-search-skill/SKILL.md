@@ -482,7 +482,7 @@ repeat a rule stated above are not listed; the rules still bind.
 one and why. An unticked box nobody is told about is the failure this checklist
 exists to prevent — silence reads as success.
 
-This skill owns the analysis. When it is run through `motif-scan-from-github`,
+This skill owns the analysis. When it is run through `FT_motif_search_Mmusculus`,
 that skill's checklist covers the clone and the environment; walk both.
 
 - [ ] `check_genome.py` passed before anything was extracted or scanned — or, if no genome was available, that was said before the run started

@@ -22,7 +22,7 @@ changes in words before editing anything. Ask before any action on GitHub.
 - Every run already writes `requested_changes.md` (requests beyond the four
   questions, refusals) and `run_log.md` (what was done, where it stopped).
 - Files: `.claude/skills/ft-motif-search-skill/SKILL.md`,
-  `.claude/skills/ft-motif-search-skill/docs/chat-skill/motif-scan-from-github/SKILL.md`,
+  `.claude/skills/ft-motif-search-skill/docs/chat-skill/FT_motif_search_Mmusculus/SKILL.md`,
   `scripts/package_results.py`, `scripts/verify_run.py`, `docs/SOP.md`, `CHANGELOG.md`.
 
 ## Part A — count usage from GitHub repo traffic (no change to the skill)

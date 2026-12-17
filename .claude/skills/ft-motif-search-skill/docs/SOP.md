@@ -7,7 +7,7 @@
 | Document | SOP — FT Motif Search agent (project AISKILL_Ft_motif_search) |
 | Version | 1.0 |
 | Date | 14 December 2026 |
-| Applies to | `ft-motif-search-skill` (in repository) and `motif-scan-from-github` (chat) |
+| Applies to | `ft-motif-search-skill` (in repository) and `FT_motif_search_Mmusculus` (chat) |
 | Repository | https://github.com/ADAorg/AISKILL_Ft_motif_search |
 | Owner / contact | Sara Salazar — sara.salazar@gimm.pt |
 
