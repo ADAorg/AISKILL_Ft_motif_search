@@ -144,7 +144,7 @@ The agent says what it is about to do before each stage, says so when a stage wi
 
 Before it packages anything, the agent checks that what it produced is what you asked for: the same genes, the same promoter window, the same p-value and motifs, and that the repository is unchanged. If that check fails, nothing is packaged and the agent tells you why.
 
-Before packaging the results, the agent shows you the site map so you can check it looks sensible, and gives you the site map as SVG and PDF files to keep. It then asks what to do next: build the zip with the full report, change how the figure looks (the agent applies the change, shows the site map again and asks again), or stop because the image is enough. The zip is always built last, from the final state of the figure, and is rebuilt if you change something afterwards; the agent never builds it on its own.
+Before packaging the results, the agent shows you the site map so you can check it looks sensible, and gives you the site map as SVG and PDF files to keep. It then asks what to do next: build the zip with the full report, change how the figure looks (the agent applies the change, shows the site map again and asks again), or stop because the image is enough. The zip is always built last, from the final state of the figure, and is rebuilt if you change something afterwards; the agent never builds it on its own. The legend lists every motif that was scanned and has hits, using the label shown in the figure (the factor name, with _1, _2 when a factor has several matrices) and the same colour as in the map.
 
 Before reporting back, the agent walks a closing checklist and tells you about any step it could not complete. Treat such a message as part of the result.
 
