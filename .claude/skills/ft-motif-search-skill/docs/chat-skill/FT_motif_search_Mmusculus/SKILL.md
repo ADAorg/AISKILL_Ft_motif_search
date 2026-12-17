@@ -434,6 +434,11 @@ dynamically imported module", because that viewer blocks the module the tables
 need. If no zip was built, say that the report exists in the run and comes in
 the zip if the user asks for it.
 
+**Last line of the chat, in every case** (after `Build the zip`, after `No, the
+image is enough`, and at the very end otherwise): *"Any suggestions or problems?
+Send them to ada@gimm.pt with the subject 'FT_motif_search_Mmusculus'."* One
+sentence, exactly this, with no decoration.
+
 ## Checklist before finishing
 
 Walk this before reporting back. It is an instruction, not documentation: check

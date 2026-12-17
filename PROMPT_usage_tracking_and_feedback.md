@@ -64,13 +64,13 @@ fails, to improve it. Opt-in on every run; nothing is sent without the user's ye
    - `mailto:sara.salazar@gimm.pt?subject=…&body=…` (URL-encoded; keep the body
      under ~1,800 characters; if longer, truncate and say "full report:
      feedback_report.md in your results zip — please attach it").
-     **Subject, fixed format** so emails can be filtered and later turned into
-     GitHub issues automatically:
-     `[FT-MOTIF-FEEDBACK] v<skill version> <YYYY-MM-DD> <chat|local>`
-     — the tag `[FT-MOTIF-FEEDBACK]` never changes. The email body is the
-     **same text as the issue body**, so an email can be copied into an issue
-     as-is, and its first line is `feedback-format: 1` so a future script can
-     recognise and parse it.
+     **Subject, fixed:** the exact name of the running skill
+     (`FT_motif_search_Mmusculus` in chat, `ft-motif-search-skill` locally), so
+     emails can be filtered and later turned into GitHub issues. The skill
+     version, the date and chat|local go in the body, not the subject. The
+     email body is the **same text as the issue body**, so an email can be
+     copied into an issue as-is, and its first line is `feedback-format: 1` so
+     a future script can recognise and parse it.
    - a prefilled GitHub issue link on the **feedback repo** (Part A, not the
      method repo) with label `usage-feedback`.
 2. Add `feedback_report.md` to `CONTRACT` in `package_results.py`.
@@ -108,7 +108,7 @@ fails, to improve it. Opt-in on every run; nothing is sent without the user's ye
 
 ## Part C — later, only if I ask: from feedback emails to issues
 
-Now: a mail filter on the `[FT-MOTIF-FEEDBACK]` subject tag puts the emails in
+Now: a mail filter on the subject (the exact skill name) puts the emails in
 one folder, and I copy them into issues by hand (subject → title, body → text,
 label `usage-feedback`). Later options, not to build unless I ask:
 (a) a local script that reads that folder and creates the issues with `gh`;

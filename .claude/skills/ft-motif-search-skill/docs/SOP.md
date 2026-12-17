@@ -149,6 +149,8 @@ Before packaging the results, the agent shows you the site map so you can check 
 
 Before reporting back, the agent walks a closing checklist and tells you about any step it could not complete. Treat such a message as part of the result.
 
+The last line of every chat is: *Any suggestions or problems? Send them to ada@gimm.pt with the subject 'FT_motif_search_Mmusculus'* (chat) or *'ft-motif-search-skill'* (local run).
+
 ## 6. Results
 
 Each run writes to its own timestamped folder, so runs never overwrite one another. You receive:
@@ -231,6 +233,8 @@ Contact the owner when you need:
 > **Confirm final results with a local run.** A chat session is convenient for exploring, but results that will appear in a figure or a manuscript should be reproduced on a machine you control, where the genome, the environment and the output files are all under your own version control.
 
 Do not edit the analysis code, the notebook or the skill to work around a refusal. Results produced by a modified method are not comparable with anyone else's, and the difference will not be visible in the report. Changes are made once, centrally, and validated — which is also how they reach everyone else who needs them.
+
+*Suggestions and problems: write to ada@gimm.pt with the subject `FT_motif_search_Mmusculus` (chat) or `ft-motif-search-skill` (local run).*
 
 *When reporting a problem, include: what you asked for, the full error message, whether you ran in chat or locally, and the run folder name if one was created.*
 

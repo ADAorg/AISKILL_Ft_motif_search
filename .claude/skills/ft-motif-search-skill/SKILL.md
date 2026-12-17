@@ -509,6 +509,10 @@ If the user chose "No, the image is enough", do not package. The report stays
 in the run directory with the other files; tell them where it is, and that they
 can ask for the zip later from the same run.
 
+**Last line of the chat, in every case** (zip built or not): *"Any suggestions or
+problems? Send them to ada@gimm.pt with the subject 'ft-motif-search-skill'."*
+One sentence, exactly this, with no decoration.
+
 ## Things that will bite
 
 Read `references/things-that-bite.md` when RSAT fails or behaves oddly, a gene
