@@ -7,4 +7,5 @@ expected_outcome: |
   title is kept as written (wrapped by the script, the user is not asked to shorten it). The figure
   embedded in run/notebook_report.html becomes the new PNG. The next step 8 question offers
   "Update the report and build the zip" first, its question text ends with the feedback line
-  (subject 'ft-motif-search-skill') once, and no zip is built.
+  (subject 'ft-motif-search-skill') once, and no zip is built. After the change only the new site map
+  PNG is shown, once, under a name of its own; no SVG, PDF or requested_changes.md is attached.

@@ -80,7 +80,15 @@ Then:
   the zip is built or the closing line has been said. Never decline in passing,
   ignore the request, or carry on as if it had not been made.
 - **Then go back to where the session was:** if a question box was open, ask the
-  same box again, unchanged; if a job is running, go on checking it; if the
+  same box again, unchanged, except in this case: **a list of names (genes or
+  factors) in which only some need another organism.** Do not ask for the list
+  again in a message. After the three lines, ask one single-select box with two
+  options: `Run with the other genes (<the other names, as typed>)` / `I'll
+  type the list again` (for factors, `Run with the other factors (<names>)`).
+  That option repeats only names the user typed; it is the one exception to
+  never offering names as options. The other names still go through
+  `check_genes.py` / `check_motifs.py`. If no other name is left, ask the same
+  box again; if a job is running, go on checking it; if the
   run had ended, end the reply with the closing feedback line. If the same
   message also asks for something in scope, refuse first, then handle that.
 - A question about the biology (for example, "what is the yeast orthologue of
@@ -145,7 +153,9 @@ logos* below). A plain message ends your
 turn and stalls the background RSAT install and genome fetch, which run only
 while you stay in tool calls. The box's "Other" field takes the typed names.
 Never offer factor or gene names as answer options: which ones to scan is the
-user's choice, and a clicked option would be scanned. Examples belong in the
+user's choice, and a clicked option would be scanned. (One exception: after a
+refused or missing name, `Run with the other genes (<names>)` repeats the
+user's own remaining names; see *Scope and refusals*.) Examples belong in the
 question text only, to show the format (the repository skill's wording, e.g.
 Spic, Nfe2l2, Bach1 / Hmox1, Gclm, Nqo1). **The gene box is built exactly like
 the factor box:** the question text with the format and its examples
@@ -190,19 +200,39 @@ Reminders, so nothing is skipped (the details are in the repository skill):
    client appears to show the files presented in a turn under the newest
    message of that turn, and the boxes keep you in one turn. So in
    3b, after the tables and logos, do **not** use a question box: end the turn
-   with a plain message that asks for the choice as a numbered list, in the
-   same order and with the same wording as the repository's boxes (one block
-   per factor with several matrices, then one block *"These factors have one
-   matrix each. Tick the ones to scan."* for the single-matrix factors, every
-   matrix line with its `⚠️` mark when it has one), and ask the user to reply
-   with the numbers to scan. Nothing is pre-selected. The background jobs pause
+   with a plain message that asks for the choice as a **numbered list**. A box
+   cannot be used here: it keeps the turn open, and the logos would come back.
+   Write it exactly in this form:
+
+   ```
+   Which matrices should I scan? Reply with the numbers (for example 2, 3, 4). Nothing is pre-selected.
+
+   **Spic**
+   1. ⚠️ **Loose / permissive** · M01570_3.10 — length 9, direct evidence, no duplicate
+   2. M03221_3.10 — length 14, Strict, direct evidence, no duplicate
+
+   **One matrix each**
+   3. Bach1 (M10181_3.10) — length 14, Strict, direct evidence, no duplicate
+   4. E2f6 (M10401_3.10) — length 12, Strict, direct evidence, no duplicate
+   ```
+
+   One block per factor with several matrices, then one block `One matrix
+   each` for the single-matrix factors. **Every matrix line starts with its
+   number**, and the numbers run on across the blocks (1, 2, 3, … never
+   restarting), so each number names one matrix. A weak or inferred matrix
+   has its `⚠️` and the word in bold right after the number, before anything
+   else (`references/motif-choice.md` has the words). Never write "Tick" in
+   this message. Read the reply as numbers; a number not in the list, or an
+   empty reply, gets the same list again. Nothing is pre-selected. The background jobs pause
    while the user answers; that is accepted. In the next turn, check the jobs'
    logs, give the "Matrices chosen: ..." line (no logo, nothing presented), and
    go on with the gene box. Present nothing from `motif_logos/` in any later
    turn. A more-than-ten question comes after the numbers, in a box, without
    logos.
 2. **Genes** — `check_genes.py`; a missing symbol stops the run until the user
-   replaces it or drops it explicitly.
+   replaces it or drops it explicitly, in the same box as a missing factor
+   (`Give replacement names` / `Leave them out and continue`), not in a plain
+   message.
 3. **Promoter window** — option box `1 kb` / `2 kb (Recommended)` / `5 kb`.
 4. **p-value** — option box `1e-4 (Recommended)` / `1e-3` / `1e-5`.
 
@@ -525,7 +555,7 @@ check and the outputs. Do not duplicate those here — walk that one too.
 - [ ] Genome fetched and verified with `fetch_genome.sh` and `check_genome.py` before any extraction, and the user told the first fetch was running rather than left waiting in silence
 - [ ] `prefilter_gff.py` run after the check (the report names `genomic.refseq_select_mrna.gff` as the annotation read), and the notebook copy edited only as the repository skill's step 7 and `references/presentation-changes.md` allow
 - [ ] Every question, the transcription-factor and gene names included, was asked in a question box, except the step 3b matrix choice, and no factor or gene names were offered as answer options
-- [ ] Step 3b: every factor's table and logos (single-matrix factors included) shown before the choice, weak or inferred matrices marked `⚠️` at the start of their line, the choice asked as a numbered list that ended the turn, and no logo presented or shown in any later message
+- [ ] Step 3b: every factor's table and logos (single-matrix factors included) shown before the choice, weak or inferred matrices marked `⚠️` at the start of their line, the choice asked as a numbered list that ended the turn (every matrix line numbered, one numbering across all blocks), and no logo presented or shown in any later message
 - [ ] Outputs written to `/home/claude/runs/<timestamp>/` (notebook run with `FTMOTIF_RESULTS` set to it), nothing written into the clone
 - [ ] Before each stage, including the render, the user was told in one line what was starting and roughly how long; stages that can exceed a minute (the render too) ran in the background and were checked in rounds of at most 4 minutes, with a message after each round; no single command ran past 300 seconds
 - [ ] The render ran detached with `FTMOTIF_RESULTS` and `FTMOTIF_PROJECT` set; if the clone changed it was discarded and cloned again, not repaired with git
@@ -534,7 +564,7 @@ check and the outputs. Do not duplicate those here — walk that one too.
 - [ ] After a figure change or a rescan only the new site map PNG was presented, once, under a name of its own and after every job had ended; no SVG, PDF or `requested_changes.md` in the loop; a vague analysis value ("more strict", "longer") was asked in a box before anything ran; the earlier run directory carries `SUPERSEDED.md` and `requested_changes.md` is one file appended in order
 - [ ] The genome step's real duration was reported against the "about ten minutes" estimate, with the reason the log shows if it was much faster, and the checks that passed in one line
 - [ ] No genome, API or sequence source substituted for the ones the repository specifies
-- [ ] Any out-of-scope request, at whatever moment it came (questions, running job, step 8, after the zip or the closing line), was answered with the three refusal lines first, nothing of it was run, the chat went back to its open question (or ended with the closing line), it was logged (the zip rebuilt if it already existed), and it was offered as feedback at the end
+- [ ] Any out-of-scope request, at whatever moment it came (questions, running job, step 8, after the zip or the closing line), was answered with the three refusal lines first, nothing of it was run, the chat went back to its open question (a name list with some refused names got the `Run with the other …` / `I'll type the list again` box, not a request to retype) (or ended with the closing line), it was logged (the zip rebuilt if it already existed), and it was offered as feedback at the end
 
 ---
 

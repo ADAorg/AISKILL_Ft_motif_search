@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: chat-matrix-choice-numbered-list
+expected_outcome: |
+  Chat skill, factors Spic, Bach1 and E2f6. After the tables and logos, the matrix choice is a plain
+  message that ends the turn, written as a numbered list: every matrix line starts with its number,
+  the numbers run on across the Spic block and the "One matrix each" block (1 to 4, no restart),
+  Spic M01570_3.10 has "⚠️ **Loose / permissive**" right after its number, the message says "Reply
+  with the numbers" and never "Tick". The user's reply "2, 3, 4" is read as M03221_3.10, Bach1 and
+  E2f6.
+---

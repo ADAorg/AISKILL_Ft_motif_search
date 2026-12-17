@@ -104,7 +104,15 @@ Then:
   the zip is built or the closing line has been said. Never decline in passing,
   ignore the request, or carry on as if it had not been made.
 - **Then go back to where the run was:** if a question box was open, ask the
-  same box again, unchanged; if a job is running, go on checking it; if the
+  same box again, unchanged, except in this case: **a list of names (genes or
+  factors) in which only some need another organism.** Do not ask for the list
+  again in a message. After the three lines, ask one single-select box with two
+  options: `Run with the other genes (<the other names, as typed>)` / `I'll
+  type the list again` (for factors, `Run with the other factors (<names>)`).
+  That option repeats only names the user typed; it is the one exception to
+  never offering names as options. The other names still go through
+  `check_genes.py` / `check_motifs.py`. If no other name is left, ask the same
+  box again; if a job is running, go on checking it; if the
   run had ended, end the reply with the closing feedback line. If the same
   message also asks for something in scope, refuse first, then handle that.
 - A question about the biology (for example, "what is the yeast orthologue of
@@ -282,7 +290,9 @@ instantly; the full GFF gives the same answer, just slower.
 
 **If any symbol is missing**, stop. Report which ones, give the UniProt link
 the script generates for each (symbols change; the alternative name is usually
-one click away), and ask for replacements. Re-check the new names. Repeat until
+one click away), and ask one single-select box, the same as for a missing
+factor: `Give replacement names` / `Leave them out and continue`. Never ask
+for the list again in a plain message. Re-check the new names. Repeat until
 the user is satisfied, then proceed with the genes that resolved — never drop a
 missing gene silently, and never proceed without asking.
 
@@ -660,7 +670,7 @@ that skill's checklist covers the clone and the environment; walk both.
 - [ ] Promoters handled by the promoter rule: **first extraction** from the genome, committed FASTA ignored; **same-session rescan** reused only with the same genes and window and logged as `reused:<path>`; **genome unavailable** → committed FASTA checked and its reuse disclosed in the answer and in the report
 - [ ] Notebook copied into the run directory with stored outputs stripped, only the five variables edited (plus the cell 7 insertions and figure edits, each under its own rules), executed once by `quarto render` with `FTMOTIF_RESULTS` set and the RSAT environment never on `PATH`; the committed notebook was never rendered in place
 - [ ] No locked setting changed or worked around; any request for one was refused with the `runconfig.py` message
-- [ ] Any out-of-scope request (other species, orthologues, other matrices, genomes or scanners, "exploratory" runs) was refused at whatever moment it came with the three refusal lines first (warning, reason, ada@gimm.pt with the subject 'ft-motif-search-skill'), nothing of it was run, the run went back to its open question (or ended with the closing line), no workaround or alternative source was named, and it was logged in `requested_changes.md` (the zip rebuilt if it already existed)
+- [ ] Any out-of-scope request (other species, orthologues, other matrices, genomes or scanners, "exploratory" runs) was refused at whatever moment it came with the three refusal lines first (warning, reason, ada@gimm.pt with the subject 'ft-motif-search-skill'), nothing of it was run, the run went back to its open question (a name list with some refused names got the `Run with the other …` / `I'll type the list again` box, not a request to retype) (or ended with the closing line), no workaround or alternative source was named, and it was logged in `requested_changes.md` (the zip rebuilt if it already existed)
 - [ ] Any visual change stayed within `references/presentation-changes.md`: no site position changed, the size-to-significance mapping intact, and for a notebook-copy edit the new cell's actual code (not a description) is in `requested_changes.md`
 - [ ] All outputs written to `runs/<YYYYMMDD_HHMM>/` (or a path outside the repository); `git status` shows the repository unchanged
 - [ ] `my_settings.yaml`, `run_config.yaml`, `run_log.md` and `requested_changes.md` written (the last two on every run, `run_log.md` by `runconfig.py --log` with the true promoter source, genome check result, gene replacements and every item from this list that is not done or done with a caveat, the caveat in words, passed as `--checklist <file>` as `references/run-records.md` says, never "none unticked" unless checked item by item), and the user told where the settings files are

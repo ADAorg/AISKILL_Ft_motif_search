@@ -105,7 +105,12 @@ duplicate flag in the description.
   gate: wait for all the answers before going on.
 - A factor with nothing ticked is left out; say so in the answer and log it as
   dropped. If no matrix at all is ticked, ask again.
-- Without a multi-select tool, give a numbered list and ask which numbers to scan.
+- Without a multi-select tool (and always in the chat skill, which ends the
+  turn here), give a numbered list and ask which numbers to scan: every matrix
+  line starts with its number, the numbers run on across the factor blocks and
+  the `One matrix each` block without restarting, a weak or inferred matrix has
+  its `⚠️` and the word in bold right after the number, and the message says
+  "Reply with the numbers", never "Tick".
 
 **More than one matrix per factor is allowed.** The notebook labels each motif
 with its factor's name, so the copy needs a label edit (below) and the labels
