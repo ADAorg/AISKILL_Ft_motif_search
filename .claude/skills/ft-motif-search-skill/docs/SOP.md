@@ -61,12 +61,13 @@ The analysis parameters are fixed so that results from different runs and differ
 - **Change the method.** The genome build, background model, pseudo-counts, strand handling, transcript selection, gene matching and the 200 bp downstream of the TSS are fixed. A request to change any of these is refused, not silently ignored.
 - **Change where a motif lies in the promoter, or what the size of a marker means.** Site positions are the result itself, and marker size must keep growing as the p-value gets smaller. Everything else about the figure is yours to change.
 - **Work on species other than mouse.** The analysis is validated for GRCm39 only.
+- **Run anything outside the validated workflow.** Orthologue scans, other genomes or assemblies, other matrix sources (JASPAR, TRANSFAC, matrices you supply), other scanners, and any "exploratory" or "separate" run are always refused, even if you insist. The agent starts its reply with an out-of-scope warning, gives the reason (the genome and matrices would not be controlled, so results would not be reproducible or comparable), runs no part of the request and suggests no workaround. A question about the biology may be answered briefly, ending with the same warning that no scan will be run.
 - **Use a matrix that is not in the CIS-BP *Mus musculus* collection in the repository.** A factor that CIS-BP lists without a matrix cannot be scanned for, and the agent does not borrow one from another species or database.
 - **Test for motif enrichment.** `matrix-scan` detects sites above a threshold; it does not compare against a background gene set. Describe results as *scanning*, not *enrichment*.
 - **Modify anything in the repository.** Every run writes to its own output folder and leaves tracked files untouched. Figure edits go into a copy of the notebook in that folder.
 - **Reuse an earlier result.** Each run recomputes the scan, the site map, the hits table and the report; previous outputs are never presented as new ones. The first promoter extraction in a session always comes from the genome. Within the same session, a rescan of the same genes and window with a different motif or p-value may reuse that session's own promoter sequences, and the run log says so.
 
-> **If you need a different genome build, a different background model or another species, do not edit the analysis.** Contact sara.salazar@gimm.pt so the change can be made and validated once, for everyone.
+> **If you need a different genome build, a different background model, another species or another matrix source, do not edit the analysis.** Contact sara.salazar@gimm.pt or ada@gimm.pt so the change can be made and validated once, for everyone.
 
 ## 3. Where to run it
 
@@ -213,7 +214,7 @@ If the agent reports an error you do not recognise, keep the full message. It qu
 
 For anything this SOP does not cover, and in particular for any change to the method, contact:
 
-**Sara Salazar · sara.salazar@gimm.pt**
+**Sara Salazar · sara.salazar@gimm.pt** (or the ADA group: ada@gimm.pt)
 
 Contact the owner when you need:
 

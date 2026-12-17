@@ -49,6 +49,43 @@ changed or worked around: refuse it with the `runconfig.py` message
 lies in a promoter, or what marker size means
 (`references/presentation-changes.md`).
 
+## Scope and refusals
+
+Read this before anything else. It applies for the whole run, whatever the
+user says next, in chat and on a local machine alike.
+
+**In scope:** *Mus musculus*, CIS-BP matrices, the RefSeq GRCm39 genome and
+annotation from the repository's release, RSAT `matrix-scan`, and the validated
+workflow of this skill — nothing else.
+
+**Out of scope — always refuse:** other species or orthologue scans; other
+matrix sources (JASPAR, TRANSFAC, matrices supplied by the user); other genomes
+or assemblies; other scanners; and any "exploratory", "preliminary" or
+"separate" run outside the repository workflow. Refuse even if the user
+insists, and even if you could technically do it.
+
+**How to refuse.** Start the reply with this line, on its own, unchanged:
+
+> ⚠️ **OUT OF SCOPE — this skill only runs the validated mouse workflow (*Mus musculus*, CIS-BP, RefSeq GRCm39). I will not run this.**
+
+Then one sentence of reason: the genome and the matrices would not be
+controlled, so the results would not be reproducible or comparable. Then:
+"If you want this added to the skill, contact ada@gimm.pt."
+
+- Do not offer a workaround, an "exploratory" version or a partial run, and do
+  not run any part of the request.
+- Do not name which matrices, databases or genomes could be used instead.
+- A question about the biology (for example, "what is the yeast orthologue of
+  Nqo1?") may be answered briefly, but the answer must end with the same
+  warning line, saying that no scan will be run.
+- Do not offer the refusal again as a choice later in the session; the answer
+  stays no.
+- Log every refusal in `requested_changes.md` (section "Refused or not
+  possible", "Locked: scope", contact ada@gimm.pt).
+- An out-of-scope request counts as useful feedback: when the end-of-run
+  feedback is offered, name this request as the reason (it is one of the
+  triggers, with other extra requests, errors and workarounds).
+
 ## Two rules that override convenience
 
 **Never reuse a previous result.** Stored notebook outputs, a `Results/`
@@ -494,6 +531,7 @@ that skill's checklist covers the clone and the environment; walk both.
 - [ ] Promoters handled by the promoter rule: **first extraction** from the genome, committed FASTA ignored; **same-session rescan** reused only with the same genes and window and logged as `reused:<path>`; **genome unavailable** → committed FASTA checked and its reuse disclosed in the answer and in the report
 - [ ] Notebook copied into the run directory with stored outputs stripped, only the five variables edited (plus the cell 7 insertions and figure edits, each under its own rules), executed once by `quarto render` with `FTMOTIF_RESULTS` set and the RSAT environment never on `PATH`; the committed notebook was never rendered in place
 - [ ] No locked setting changed or worked around; any request for one was refused with the `runconfig.py` message
+- [ ] Any out-of-scope request (other species, orthologues, other matrices, genomes or scanners, "exploratory" runs) was refused with the warning line and the ada@gimm.pt contact, nothing of it was run, no workaround or alternative source was named, and it was logged in `requested_changes.md`
 - [ ] Any visual change stayed within `references/presentation-changes.md`: no site position changed, the size-to-significance mapping intact, and for a notebook-copy edit the new cell's actual code (not a description) is in `requested_changes.md`
 - [ ] All outputs written to `runs/<YYYYMMDD_HHMM>/` (or a path outside the repository); `git status` shows the repository unchanged
 - [ ] `my_settings.yaml`, `run_config.yaml`, `run_log.md` and `requested_changes.md` written (the last two on every run, `run_log.md` by `runconfig.py --log` with the true promoter source, genome check result, gene replacements and every unticked item from this list), and the user told where the settings files are

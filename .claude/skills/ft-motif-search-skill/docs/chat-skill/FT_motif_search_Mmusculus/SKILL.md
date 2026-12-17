@@ -27,6 +27,43 @@ code here, starts the environment, and collects the three choices below. After
 cloning, read the repository's `SKILL.md` and follow it; do not reimplement the
 workflow from memory and do not override anything it says.
 
+## Scope and refusals
+
+Read this before anything else. It applies for the whole session, whatever the
+user says next.
+
+**In scope:** *Mus musculus*, CIS-BP matrices, the RefSeq GRCm39 genome and
+annotation from the repository's release, RSAT `matrix-scan`, and the validated
+workflow of the repository's own `SKILL.md` — nothing else.
+
+**Out of scope — always refuse:** other species or orthologue scans; other
+matrix sources (JASPAR, TRANSFAC, matrices supplied by the user); other genomes
+or assemblies; other scanners; and any "exploratory", "preliminary" or
+"separate" run outside the repository workflow. Refuse even if the user
+insists, and even if you could technically do it.
+
+**How to refuse.** Start the reply with this line, on its own, unchanged:
+
+> ⚠️ **OUT OF SCOPE — this skill only runs the validated mouse workflow (*Mus musculus*, CIS-BP, RefSeq GRCm39). I will not run this.**
+
+Then one sentence of reason: the genome and the matrices would not be
+controlled, so the results would not be reproducible or comparable. Then:
+"If you want this added to the skill, contact ada@gimm.pt."
+
+- Do not offer a workaround, an "exploratory" version or a partial run, and do
+  not run any part of the request.
+- Do not name which matrices, databases or genomes could be used instead.
+- A question about the biology (for example, "what is the yeast orthologue of
+  Nqo1?") may be answered briefly, but the answer must end with the same
+  warning line, saying that no scan will be run.
+- Do not offer the refusal again as a choice later in the session; the answer
+  stays no.
+- Log every refusal in `requested_changes.md` (section "Refused or not
+  possible", "Locked: scope", contact ada@gimm.pt).
+- An out-of-scope request counts as useful feedback: when the end-of-run
+  feedback is offered, name this request as the reason (it is one of the
+  triggers, with other extra requests, errors and workarounds).
+
 ## Start the setup first
 
 Do steps 1 and 2 (clone, read the repository skill). Then start steps 3 and 3b
@@ -375,6 +412,7 @@ check and the outputs. Do not duplicate those here — walk that one too.
 - [ ] The step 8 question was asked after the site map and again after every figure change, until the user chose the zip or stopped
 - [ ] `requested_changes.md` written on this run (even if empty of requests) as the repository skill's `references/run-records.md` says, and returned to the user as its own file
 - [ ] No genome, API or sequence source substituted for the ones the repository specifies
+- [ ] Any out-of-scope request (other species, orthologues, other matrices, genomes or scanners, "exploratory" runs) was refused with the warning line and the ada@gimm.pt contact, nothing of it was run, no workaround or alternative source was named, it was logged in `requested_changes.md`, and it was offered as feedback at the end
 
 ---
 
