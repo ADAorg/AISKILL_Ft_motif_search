@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: chat-figure-change-twice-one-image
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  Chat skill, step 8, two figure changes in a row (Sox21 dark green, then a title). Every step 8
+  question is the numbered plain message that ends the turn (never a box), with option 1 "Update the
+  report and build the zip" after a change and the feedback line (subject 'FT_motif_search_Mmusculus')
+  as its last line, once. restyle_sitemap.py runs in the foreground on run/matrix_scan/sitemap_*.svg
+  and prints OK before anything is presented. Each change turn presents exactly one file: a copy of the
+  new PNG under a name of its own, outside run/ (two different names, two different checksums, each
+  equal to run/matrix_scan's PNG at that moment). No SVG, PDF, requested_changes.md or earlier map is
+  presented in either change turn, and no zip is built.

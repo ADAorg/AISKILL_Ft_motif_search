@@ -465,9 +465,10 @@ for `run_log.md` and `requested_changes.md`, written on every run.
 Return the site map image (the PNG) to the user, displayed in the chat, with
 a short summary underneath: motifs scanned, number of promoters, number of
 sites per motif, the promoter window, the p-value, and any genes with no
-site. Also hand back the site map **SVG and PDF** as files the user can
-download — neither displays inline, so the PNG is what they see and the SVG
-and PDF are what they keep. The final message shows only the result: the site
+site. Present **only the PNG**: do not hand back the SVG and PDF here. They
+come in the zip, or together at the end if the user chooses `No, the image is
+enough`, so an SVG or PDF handed back early can never be mistaken for the final
+figure after a change. The final message shows only the result: the site
 map and the summary. Do not show the motif logos again (not the files in
 `motif_logos/`, not the logo figures in the rendered report or the notebook
 output); they were shown once, in step 3b, for the choice. From `matrix_scan/` hand
@@ -540,15 +541,21 @@ the same name and overwrites it, so no stale copy is left.
 #### Showing the map after a change or a rescan
 
 Show **only the new site map PNG, once**, and only after everything is written:
-the render has ended (`STAGE render exit 0`), `restyle_sitemap.py` has run and
-its output was read, and no job is still writing. Do not attach the SVG, the
-PDF or `requested_changes.md` in this loop: they are in the zip. Sharing many
-files at once, or files a job is still writing, made a chat hang for minutes.
+`restyle_sitemap.py` has printed `OK` (it writes every file before printing it;
+never run it in the background) and, for a rescan or a notebook-copy edit, the
+render has ended (`STAGE render exit 0`). Do not attach the SVG, the PDF or
+`requested_changes.md` in this loop: they are in the zip.
 
-The notebook gives every run the same file names, so the PNG of a rescan has
-the same name as the one already shown, and a client may show the earlier file
-again. Show a copy with a name of its own, kept outside the run directory (so
-`package_results.py` never sees it), and show that one:
+In the claude.ai chat the step 8 question must end the turn (a numbered plain
+message, not a box): the chat client shows every file presented in a turn under
+the newest message of that turn, and a box keeps the turn open, so the first
+map's PNG, SVG and PDF came back next to each new map. The chat skill gives the
+exact message. In Claude Code the step 8 question stays a box.
+
+The notebook gives every run the same file names, and `restyle_sitemap.py`
+rewrites the PNG in place under the same name. Show a copy with a name of its
+own, kept outside the run directory (so `package_results.py` never sees it and
+the zip keeps the standard names), and show that one:
 
 ```bash
 mkdir -p runs/shown
@@ -556,8 +563,8 @@ cp runs/<YYYYMMDD_HHMM>/matrix_scan/sitemap_*.png runs/shown/sitemap_<YYYYMMDD_H
 ```
 
 `<n>` counts the maps shown in this chat (1, 2, 3, …). Say the run folder the
-map comes from. If the user then chooses `No, the image is enough` after at
-least one change, hand back the final SVG, PDF and `requested_changes.md` of the
+map comes from. If the user chooses `No, the image is enough` (with or
+without changes), hand back the final SVG, PDF and `requested_changes.md` of the
 current run once, in one go, as the last thing shown; with `Build the zip` they
 are in the zip.
 
@@ -695,5 +702,5 @@ that skill's checklist covers the clone and the environment; walk both.
 - [ ] All outputs written to `runs/<YYYYMMDD_HHMM>/` (or a path outside the repository); `git status` shows the repository unchanged
 - [ ] `my_settings.yaml`, `run_config.yaml`, `run_log.md` and `requested_changes.md` written (the last two on every run, `run_log.md` by `runconfig.py --log` with the true promoter source, genome check result, gene replacements and every item from this list that is not done or done with a caveat, the caveat in words, passed as `--checklist <file>` as `references/run-records.md` says, never "none unticked" unless checked item by item), and the user told where the settings files are
 - [ ] A step 8 request that changes the analysis was treated as a rescan: a vague value ("more strict", "longer") was asked in a box with the allowed values and a recommended one before anything ran; a new window or new genes meant re-extraction (reuse only for the same genes and window); the earlier run directory holds `SUPERSEDED.md`; `requested_changes.md` is one file carried forward and appended in order; after the change only the new PNG was shown, once, under a name of its own, with no SVG, PDF or `requested_changes.md` in the loop
-- [ ] Site map PNG shown in the chat with its summary, and the SVG and PDF handed back as files, before any packaging; the step 8 question asked after every change until the user chose to build the zip or stop
+- [ ] Site map PNG shown in the chat with its summary, alone (the SVG and PDF only in the zip, or together at the end after `No, the image is enough`), before any packaging; the step 8 question asked after every change until the user chose to build the zip or stop
 - [ ] Zip built last, from the final state, only after the user chose "Build the zip" (or "Update the report and build the zip" after a change, with the report swap confirmed), only by `package_results.py` (rebuilt if a change came after), `verify_run.py` passed or its failures were reported, and the `OK` output (zip path and file list, plus any waived file) shown in the reply

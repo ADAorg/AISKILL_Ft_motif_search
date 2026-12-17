@@ -26,7 +26,7 @@ The repository carries its own skill at `.claude/skills/ft-motif-search-skill/`.
 code here, starts the environment, and collects the three choices below. After
 cloning, read the repository's `SKILL.md` and follow it; do not reimplement the
 workflow from memory and do not override anything it says, with one exception:
-**in chat, every email subject** (refusals, the step 8 box, the closing line,
+**in chat, every email subject** (refusals, the step 8 question, the closing line,
 feedback) **is 'FT_motif_search_Mmusculus'**. Where the repository skill writes
 'ft-motif-search-skill', that is the subject of local runs; use
 'FT_motif_search_Mmusculus' here and do not report the difference as a problem.
@@ -103,8 +103,8 @@ Then:
 - **Never silent.** The three lines are given even when the run has finished,
   the zip is built or the closing line has been said. Never decline in passing,
   ignore the request, or carry on as if it had not been made.
-- **Then go back to where the session was:** if a question box was open, ask the
-  same box again, unchanged, except in this case: **a list of names (genes or
+- **Then go back to where the session was:** if a question box (or the step 8
+  question) was open, ask the same question again, unchanged, except in this case: **a list of names (genes or
   factors) in which only some need another organism.** Do not ask for the list
   again in a message. After the three lines and the name-and-reason lines, ask one single-select box with two
   options: `Run with the other genes (<the other names, as typed>)` / `I'll
@@ -171,9 +171,9 @@ organism, orthologues, other matrices, genomes or scanners gets the refusal of
 
 **Every question goes in a question box** (`AskUserQuestion`, or the client's
 equivalent), **including the transcription-factor and gene names** (this
-overrides the repository's "normal message" line). **The one exception is the
-matrix choice of step 3b**, which ends the turn on purpose (see *Showing the
-logos* below). A plain message ends your
+overrides the repository's "normal message" line). **The two exceptions are the
+matrix choice of step 3b and the step 8 question**, which end the turn on
+purpose (see *Showing the logos* and step 8 below). A plain message ends your
 turn and stalls the background RSAT install and genome fetch, which run only
 while you stay in tool calls. The box's "Other" field takes the typed names.
 Never offer factor or gene names as answer options: which ones to scan is the
@@ -482,19 +482,44 @@ If the clone does change, do not repair it with `git checkout`, `restore`,
 clone again, and redo the run.
 
 After the render, follow step 8 of the repository skill: the site map PNG (no
-motif logos), the SVG and PDF as files, then its single-select question, asked
-again after every change. In this chat skill the box text always ends with the
-fixed feedback line, one plain sentence after the question, on the first showing
-and after each figure change: *"What would you like to do next? Any suggestions
-or problems? Send them to ada@gimm.pt with the subject
-'FT_motif_search_Mmusculus'."* (After a change, the one line on what changed may
-come before the question.)
+motif logos) alone, then its question, asked again after every change. The SVG
+and PDF are not presented at the first showing: they come in the zip, or
+together at the end after `No, the image is enough`.
+
+**In chat the step 8 question is a numbered plain message that ends the turn,
+never a box**, on the first showing and after every change. The reason is the
+same as in 3b: the client shows every file presented in a turn under the newest
+message of that turn, and a box keeps the turn open. With a box, the first
+map's PNG, SVG and PDF, the request for a change, `restyle_sitemap.py` and the
+new PNG all fell in one turn, so the old map, SVG and PDF came back next to the
+new map, and "sharing 3 files" stayed on screen until the user wrote again
+(the turn had not ended). Renaming the new PNG could not help: the old files
+were presented earlier in the same turn, under their own names. Write it
+exactly in this form (after a change, option 1 is `Update the report and build
+the zip` — *The HTML report gets the final figure, and the zip holds every file
+in its final state*; one line on what changed may come before the question):
+
+```
+What would you like to do next? Reply with the number.
+
+1. **Build the zip** — Package the HTML report with the site map, hits table, raw scan output and run record
+2. **Change how the figure looks** — Colours, marker shapes, text, title, lanes, size or layout; I will show the result and ask again
+3. **No, the image is enough** — Stop here; the run files stay in the run directory
+
+Any suggestions or problems? Send them to ada@gimm.pt with the subject 'FT_motif_search_Mmusculus'.
+```
+
+Then stop: nothing else follows in that turn. A reply in words instead of a
+number ("make Sox21 green") counts as option 2 with that change. Questions asked
+inside a change turn before anything is presented (what to change, a vague
+value for a rescan) may be boxes; nothing is running at step 8, so ending the
+turn stalls nothing.
 
 **Scope at step 8 and after.** A request typed instead of an option, or made
 after a figure change, the zip or the closing line, that asks for another
 organism, orthologues, other matrices, genomes or scanners (for example "the
 same analysis in <another organism>") gets the refusal of *Scope and refusals* first,
-word for word, with nothing of it run; then the step 8 box is asked again, or,
+word for word, with nothing of it run; then the step 8 question is asked again, or,
 if the run had ended, the reply ends with the closing line below.
 
 **Logos appear once, in step 3b.** The final message shows only the result: the
@@ -512,14 +537,16 @@ Step 8's figure-change rules, in short:
   `results_report/`. A `WARN` in its output means the report still shows the old
   figure: tell the user before any zip.
 - A long title is shrunk and wrapped by the script; never ask to shorten it.
-- After a change: **only the new PNG**, shown once, with one line on what
-  changed (no summary or outputs note again), and the first option becomes
+- After a change: **only the new PNG**, presented once, in the turn that
+  starts with the user's reply to the numbered step 8 question, with one line
+  on what changed (no summary or outputs note again), then the numbered step 8
+  question again, which ends that turn; the first option becomes
   `Update the report and build the zip` (confirm the report swap line first).
-  Do not present the SVG, the PDF or `requested_changes.md` in this loop: three
-  files at once, some still being written, left a chat hanging on "sharing
-  files" for minutes. Present the PNG only after the render has ended
-  (`STAGE render exit 0`), `restyle_sitemap.py` has run and nothing is still
-  writing. The notebook gives every run the same file names, so present a copy
+  Do not present the SVG, the PDF or `requested_changes.md` in this loop: they
+  are in the zip. Present the PNG only after `restyle_sitemap.py` has printed
+  `OK` (it writes the SVG, PNG, PDF, the `results_report/` copies and the
+  report before printing it; never run it in the background) and, for a rescan
+  or a notebook-copy edit, after `STAGE render exit 0`. The notebook gives every run the same file names, so present a copy
   with a name of its own, outside the run directory (the zip never sees it):
   `mkdir -p /home/claude/shown && cp /home/claude/runs/<timestamp>/matrix_scan/sitemap_*.png /home/claude/shown/sitemap_<timestamp>_v<n>.png`
   (`<n>` = 1, 2, 3… for each map shown in this chat), and name the run folder it
@@ -562,8 +589,8 @@ the zip if the user asks for it.
 image is enough`, and at the very end otherwise): *"Any suggestions or problems?
 Send them to ada@gimm.pt with the subject 'FT_motif_search_Mmusculus'."* One
 sentence, exactly this, with no decoration. It appears once in any one message:
-if the chat ends on a step 8 box, the line in the box text is the last line and
-is not repeated below it.
+if the chat ends on the step 8 question, the line that closes that message is
+the last line and is not repeated below it.
 
 ## Checklist before finishing
 
@@ -601,6 +628,7 @@ check and the outputs. Do not duplicate those here — walk that one too.
 - [ ] The render ran detached with `FTMOTIF_RESULTS` and `FTMOTIF_PROJECT` set; if the clone changed it was discarded and cloned again, not repaired with git
 - [ ] The HTML report was not handed back as a separate file or previewed; the reply says it is in the zip and carries the one warning to download the zip and open the HTML in a browser
 - [ ] `requested_changes.md` returned to the user as its own file at the end (after `Build the zip` or `No, the image is enough`), not in the figure-change loop
+- [ ] Every step 8 question (first showing and after each change) was the numbered plain message that ended the turn, never a box, so each change turn presented exactly one file
 - [ ] After a figure change or a rescan only the new site map PNG was presented, once, under a name of its own and after every job had ended; no SVG, PDF or `requested_changes.md` in the loop; a vague analysis value ("more strict", "longer") was asked in a box before anything ran; the earlier run directory carries `SUPERSEDED.md` and `requested_changes.md` is one file appended in order
 - [ ] The genome step's real duration was reported against the "about ten minutes" estimate, with the reason the log shows if it was much faster, and the checks that passed in one line
 - [ ] No genome, API or sequence source substituted for the ones the repository specifies

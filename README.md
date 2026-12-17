@@ -291,8 +291,8 @@ The agent will:
 5. Ask for the promoter length upstream of the TSS, in an option box (1 kb, 2 kb recommended, 5 kb, or any length you
    type from 1 kb up, with no upper limit; always plus 200 bp downstream).
 6. Ask for the p-value threshold, in an option box (1e-4 default, 1e-3, 1e-5, or your own value).
-7. Run the extraction and scan, reporting progress at each stage, show you the site map image and give you
-   the site map as SVG and PDF files.
+7. Run the extraction and scan, reporting progress at each stage, show you the site map image (the SVG and PDF
+   come in the zip, or at the end if the image is enough).
 8. Ask whether you want the zip; if yes, render the HTML report and hand back a zip with the report, the site
    map (SVG, PNG and PDF), the hits CSV, the raw `.ft` file and the run record (`run_log.md`, `run_config.yaml`,
    `my_settings.yaml`, `requested_changes.md`).
