@@ -50,19 +50,20 @@ Order matters: the public repo must exist with its release before the skill is a
 
 ## Before every release: untrack the internal files
 
-Since 2026-12-17 `CLAUDE.md`, `CHANGELOG.md`, `PROMPT_*.md` and this file are tracked in
+Since 2026-12-17 `CLAUDE.md`, `CHANGELOG.md`, `PROMPT_*.md`, this file and the development record `.docx` are tracked in
 the dev repo (removed from `.gitignore` at Sara's request, together with the example
-`Results/`). The development record `.docx` is still gitignored. `git archive`
+`Results/`). `git archive`
 exports every tracked file, so before exporting, make them internal again:
 
 ```bash
-# put the four lines back under the "# Internal project files" header, which must stay
+# put the five lines back under the "# Internal project files" header, which must stay
 # the last block of .gitignore (export step 1b deletes from that header to the end)
-sed -i '/^# Internal project files/a CLAUDE.md\nCHANGELOG.md\nPROMPT_*.md\nRELEASE_to_official_repo.md' .gitignore
-git rm --cached CLAUDE.md CHANGELOG.md PROMPT_*.md RELEASE_to_official_repo.md   # keeps the files on disk
+sed -i '/^# Internal project files/a CLAUDE.md\nCHANGELOG.md\nPROMPT_*.md\nRELEASE_to_official_repo.md\n.claude/skills/ft-motif-search-skill/docs/FT_Motif_Search_development_record.docx' .gitignore
+git rm --cached CLAUDE.md CHANGELOG.md PROMPT_*.md RELEASE_to_official_repo.md \
+  .claude/skills/ft-motif-search-skill/docs/FT_Motif_Search_development_record.docx   # keeps the files on disk
 git add .gitignore
 git commit -m "Untrack internal files before release"
-git ls-files | grep -E '^(CLAUDE|CHANGELOG|PROMPT_.*|RELEASE_to_official_repo)\.md$'   # must print nothing
+git ls-files | grep -E '^(CLAUDE|CHANGELOG|PROMPT_.*|RELEASE_to_official_repo)\.md$|development_record'   # must print nothing
 ```
 
 Then add a row to the `CLAUDE.md` decision log (rule 8). The export block below also
@@ -183,7 +184,7 @@ assume example output still have to be checked by hand before exporting.
 
 ## Checklist per release
 
-- [ ] `CLAUDE.md`, `CHANGELOG.md`, `PROMPT_*.md` and this file untracked and gitignored again in the dev repo (`git ls-files` shows none)
+- [ ] `CLAUDE.md`, `CHANGELOG.md`, `PROMPT_*.md`, the development record `.docx` and this file untracked and gitignored again in the dev repo (`git ls-files` shows none)
 - [ ] SOP, SOP Word copy, skill versions, dev changelog and development record updated (dev repo only for the last two)
 - [ ] exported `fetch_genome.sh` `REPO` ends in `_public` and `TAG` matches the release
 - [ ] Export done, leak check clean
