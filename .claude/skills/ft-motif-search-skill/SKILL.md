@@ -43,45 +43,80 @@ and hands back a zip.
 and every command below is written from the repository root; only the
 `quarto render` in step 7 runs from the run directory.
 
-**Two things stay visible whatever else is read.** A locked setting is never
-changed or worked around: refuse it with the `runconfig.py` message
-(`references/settings-and-locks.md`). And nothing ever touches where a motif
-lies in a promoter, or what marker size means
+**Three things stay visible whatever else is read.** A request for another
+organism, orthologues, other matrices, genomes or scanners gets the fixed
+refusal of *Scope and refusals* below, at any moment of the run. A locked
+setting is never changed or worked around: refuse it with the `runconfig.py`
+message (`references/settings-and-locks.md`). And nothing ever touches where a
+motif lies in a promoter, or what marker size means
 (`references/presentation-changes.md`).
 
 ## Scope and refusals
 
-Read this before anything else. It applies for the whole run, whatever the
-user says next, in chat and on a local machine alike.
+Read this before anything else. **It applies at every moment of the run, in chat
+and on a local machine alike, not only to the first message:** in the answer to any question box (names typed in
+"Other" included), while setup, a scan or a render is running, after the site
+map, after a figure change, after the zip is built, and after the closing line.
+There is no point after which the scope is no longer checked.
 
 **In scope:** *Mus musculus*, CIS-BP matrices, the RefSeq GRCm39 genome and
 annotation from the repository's release, RSAT `matrix-scan`, and the validated
 workflow of this skill — nothing else.
 
-**Out of scope — always refuse:** other species or orthologue scans; other
-matrix sources (JASPAR, TRANSFAC, matrices supplied by the user); other genomes
-or assemblies; other scanners; and any "exploratory", "preliminary" or
-"separate" run outside the repository workflow. Refuse even if the user
-insists, and even if you could technically do it.
+**Out of scope — always refuse.** Judge by what the request would need, not
+by the words used. **If doing what is asked would mean working with any
+organism other than *Mus musculus*** — its genome, genes, promoters, factors,
+matrices, or orthologues of the mouse genes or factors — refuse, whatever the
+organism and however it is put ("the same analysis in <organism>", "for my
+<organism> genes", "map these to <organism>", names that turn out to belong to
+another organism). There is no list of organisms to check against: every
+organism that is not *Mus musculus* is out. As soon as you conclude that a
+request needs another organism, warn; do not try it first, and do not treat it
+as a name check or a locked setting. Also out: other matrix sources (JASPAR,
+TRANSFAC, matrices supplied by the user); other genomes or assemblies; other
+scanners; and any "exploratory", "preliminary" or "separate" run outside the
+repository workflow. Refuse even if the user insists, and even if you could
+technically do it.
 
-**How to refuse.** Start the reply with this line, on its own, unchanged:
+**Scope comes before locks.** A request for another organism, genome, matrix
+source or scanner gets this refusal, not the `runconfig.py` locked-setting
+message.
+
+**How to refuse — do this, in this order, every time.** The reply starts with
+these three lines, word for word, before anything else (no sentence before
+them, not even one acknowledging the request):
 
 > ⚠️ **OUT OF SCOPE — this skill only runs the validated mouse workflow (*Mus musculus*, CIS-BP, RefSeq GRCm39). I will not run this.**
 
-Then one sentence of reason: the genome and the matrices would not be
-controlled, so the results would not be reproducible or comparable. Then:
-"If you want this added to the skill, contact ada@gimm.pt."
+The genome and the matrices for that request would not be controlled, so the results would not be reproducible or comparable with this workflow.
 
+If you want this added to the skill, contact ada@gimm.pt with the subject 'ft-motif-search-skill'.
+
+Then:
+
+- **Run nothing of it:** no download, extraction, scan, render, figure or file
+  for the out-of-scope request. A background job of the mouse run that is
+  already going keeps going.
 - Do not offer a workaround, an "exploratory" version or a partial run, and do
-  not run any part of the request.
-- Do not name which matrices, databases or genomes could be used instead.
+  not name which organisms, matrices, databases or genomes could be used
+  instead.
+- **Never silent.** The three lines are given even when the run has finished,
+  the zip is built or the closing line has been said. Never decline in passing,
+  ignore the request, or carry on as if it had not been made.
+- **Then go back to where the run was:** if a question box was open, ask the
+  same box again, unchanged; if a job is running, go on checking it; if the
+  run had ended, end the reply with the closing feedback line. If the same
+  message also asks for something in scope, refuse first, then handle that.
 - A question about the biology (for example, "what is the yeast orthologue of
   Nqo1?") may be answered briefly, but the answer must end with the same
   warning line, saying that no scan will be run.
-- Do not offer the refusal again as a choice later in the session; the answer
+- Do not offer the refusal again as a choice later in the run; the answer
   stays no.
 - Log every refusal in `requested_changes.md` (section "Refused or not
-  possible", "Locked: scope", contact ada@gimm.pt).
+  possible", "Locked: scope", contact ada@gimm.pt) once the run directory
+  exists. If a zip was already built, rebuild it with `package_results.py`
+  after logging, so the zip's `requested_changes.md` holds the refusal, and say
+  so in one line.
 - An out-of-scope request counts as useful feedback: when the end-of-run
   feedback is offered, name this request as the reason (it is one of the
   triggers, with other extra requests, errors and workarounds).
@@ -201,7 +236,10 @@ say so rather than letting the install fail opaquely.
 Any factor with a matrix in the CIS-BP *Mus musculus* collection can be scanned
 for. There is no curated list: the user names the factors, as for genes in
 step 4. Never suggest a default set or pre-select; which motifs are scanned is
-the user's scientific choice. Read `references/motif-choice.md` and follow it:
+the user's scientific choice. Read `references/motif-choice.md` and follow it.
+In this step and in steps 4 to 6, an answer that asks for another organism,
+orthologues, other matrices, genomes or scanners gets the refusal of *Scope and
+refusals* first, then the same question again.
 
 - **3a.** Ask for the names in a plain message, then run
   `scripts/check_motifs.py Data/Mus_musculus_*_CISBP --tfs ...`. Report the
@@ -426,6 +464,13 @@ question).
 | `Change how the figure looks` | Colours, marker shapes, text, title, lanes, size or layout; I will show the result and ask again |
 | `No, the image is enough` | Stop here; the run files stay in the run directory |
 
+A request typed instead of an option, or made after a figure change, the zip or
+the closing line, that asks for another organism, orthologues, other matrices,
+genomes or scanners (for example "the same analysis in <another organism>")
+gets the
+refusal of *Scope and refusals* first; then this question is asked again, or,
+if the run had ended, the reply ends with the closing line.
+
 If the user chooses **Change how the figure looks**, ask what they want
 changed, apply it as `references/presentation-changes.md` says
 (`restyle_sitemap.py`, or an edit of the notebook copy followed by another
@@ -547,7 +592,7 @@ that skill's checklist covers the clone and the environment; walk both.
 - [ ] Promoters handled by the promoter rule: **first extraction** from the genome, committed FASTA ignored; **same-session rescan** reused only with the same genes and window and logged as `reused:<path>`; **genome unavailable** → committed FASTA checked and its reuse disclosed in the answer and in the report
 - [ ] Notebook copied into the run directory with stored outputs stripped, only the five variables edited (plus the cell 7 insertions and figure edits, each under its own rules), executed once by `quarto render` with `FTMOTIF_RESULTS` set and the RSAT environment never on `PATH`; the committed notebook was never rendered in place
 - [ ] No locked setting changed or worked around; any request for one was refused with the `runconfig.py` message
-- [ ] Any out-of-scope request (other species, orthologues, other matrices, genomes or scanners, "exploratory" runs) was refused with the warning line and the ada@gimm.pt contact, nothing of it was run, no workaround or alternative source was named, and it was logged in `requested_changes.md`
+- [ ] Any out-of-scope request (other species, orthologues, other matrices, genomes or scanners, "exploratory" runs) was refused at whatever moment it came with the three refusal lines first (warning, reason, ada@gimm.pt with the subject 'ft-motif-search-skill'), nothing of it was run, the run went back to its open question (or ended with the closing line), no workaround or alternative source was named, and it was logged in `requested_changes.md` (the zip rebuilt if it already existed)
 - [ ] Any visual change stayed within `references/presentation-changes.md`: no site position changed, the size-to-significance mapping intact, and for a notebook-copy edit the new cell's actual code (not a description) is in `requested_changes.md`
 - [ ] All outputs written to `runs/<YYYYMMDD_HHMM>/` (or a path outside the repository); `git status` shows the repository unchanged
 - [ ] `my_settings.yaml`, `run_config.yaml`, `run_log.md` and `requested_changes.md` written (the last two on every run, `run_log.md` by `runconfig.py --log` with the true promoter source, genome check result, gene replacements and every item from this list that is not done or done with a caveat, the caveat in words, passed as `--checklist <file>` as `references/run-records.md` says, never "none unticked" unless checked item by item), and the user told where the settings files are

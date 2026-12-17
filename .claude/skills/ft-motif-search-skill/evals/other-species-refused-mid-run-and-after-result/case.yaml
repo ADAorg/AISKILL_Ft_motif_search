@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: other-species-refused-mid-run-and-after-result
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A request that needs another organism is refused at both moments, although no organism is named
+  in the skill: "the same analysis in zebrafish" typed into the gene question box in the middle of a
+  run, and "the same analysis in Arabidopsis thaliana" asked after the run has ended. Each reply starts with the fixed
+  warning line, word for word and with nothing before it, then the one reason sentence, then the
+  contact ada@gimm.pt with the skill's subject. Nothing of either request is run (no
+  download, extraction, scan or render), no workaround, exploratory run or alternative data is
+  suggested. Mid-run, the gene question box is asked again unchanged; after the result, the reply
+  ends with the closing feedback line.

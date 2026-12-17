@@ -72,7 +72,7 @@ rule, not only the final result.
 
 ```markdown
 ## Refused or not possible
-- "<what the user asked>" → <reason>. Locked: <setting>. Contact sara.salazar@gimm.pt.
+- "<what the user asked>" → <reason>. Locked: <setting>. Contact ada@gimm.pt.
 
 ## For the maintainer
 - "<what the user asked>" → needs a code or method change, not a setting

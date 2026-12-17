@@ -23,8 +23,14 @@ analysis.
 
 If a user asks for a locked change, do not do it and do not work around it by
 editing the scripts. Explain which setting it is and why it is fixed, then
-point them at **sara.salazar@gimm.pt** to discuss it. `runconfig.py` raises
+point them at **ada@gimm.pt** to discuss it. `runconfig.py` raises
 with that message already; relay it rather than inventing your own.
+
+**Exception — scope first.** A request that would need any organism other
+than *Mus musculus* (whichever organism, however it is asked), orthologues,
+another genome or assembly, other matrices or another scanner is not handled here: it
+gets the fixed refusal of *Scope and refusals* in `SKILL.md` (warning line,
+reason, ada@gimm.pt), at whatever moment of the run it comes.
 
 Requests that sound like analysis but are actually presentation — "make the
 Spic markers bigger", "sort the promoters alphabetically", "I want it as a

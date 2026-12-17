@@ -29,37 +29,70 @@ workflow from memory and do not override anything it says.
 
 ## Scope and refusals
 
-Read this before anything else. It applies for the whole session, whatever the
-user says next.
+Read this before anything else. **It applies at every moment of the session, not
+only to the first message:** in the answer to any question box (names typed in
+"Other" included), while setup, a scan or a render is running, after the site
+map, after a figure change, after the zip is built, and after the closing line.
+There is no point after which the scope is no longer checked.
 
 **In scope:** *Mus musculus*, CIS-BP matrices, the RefSeq GRCm39 genome and
 annotation from the repository's release, RSAT `matrix-scan`, and the validated
 workflow of the repository's own `SKILL.md` — nothing else.
 
-**Out of scope — always refuse:** other species or orthologue scans; other
-matrix sources (JASPAR, TRANSFAC, matrices supplied by the user); other genomes
-or assemblies; other scanners; and any "exploratory", "preliminary" or
-"separate" run outside the repository workflow. Refuse even if the user
-insists, and even if you could technically do it.
+**Out of scope — always refuse.** Judge by what the request would need, not
+by the words used. **If doing what is asked would mean working with any
+organism other than *Mus musculus*** — its genome, genes, promoters, factors,
+matrices, or orthologues of the mouse genes or factors — refuse, whatever the
+organism and however it is put ("the same analysis in <organism>", "for my
+<organism> genes", "map these to <organism>", names that turn out to belong to
+another organism). There is no list of organisms to check against: every
+organism that is not *Mus musculus* is out. As soon as you conclude that a
+request needs another organism, warn; do not try it first, and do not treat it
+as a name check or a locked setting. Also out: other matrix sources (JASPAR,
+TRANSFAC, matrices supplied by the user); other genomes or assemblies; other
+scanners; and any "exploratory", "preliminary" or "separate" run outside the
+repository workflow. Refuse even if the user insists, and even if you could
+technically do it.
 
-**How to refuse.** Start the reply with this line, on its own, unchanged:
+**Scope comes before locks.** A request for another organism, genome, matrix
+source or scanner gets this refusal, not the `runconfig.py` locked-setting
+message.
+
+**How to refuse — do this, in this order, every time.** The reply starts with
+these three lines, word for word, before anything else (no sentence before
+them, not even one acknowledging the request):
 
 > ⚠️ **OUT OF SCOPE — this skill only runs the validated mouse workflow (*Mus musculus*, CIS-BP, RefSeq GRCm39). I will not run this.**
 
-Then one sentence of reason: the genome and the matrices would not be
-controlled, so the results would not be reproducible or comparable. Then:
-"If you want this added to the skill, contact ada@gimm.pt."
+The genome and the matrices for that request would not be controlled, so the results would not be reproducible or comparable with this workflow.
 
+If you want this added to the skill, contact ada@gimm.pt with the subject 'FT_motif_search_Mmusculus'.
+
+Then:
+
+- **Run nothing of it:** no download, extraction, scan, render, figure or file
+  for the out-of-scope request. A background job of the mouse run that is
+  already going keeps going.
 - Do not offer a workaround, an "exploratory" version or a partial run, and do
-  not run any part of the request.
-- Do not name which matrices, databases or genomes could be used instead.
+  not name which organisms, matrices, databases or genomes could be used
+  instead.
+- **Never silent.** The three lines are given even when the run has finished,
+  the zip is built or the closing line has been said. Never decline in passing,
+  ignore the request, or carry on as if it had not been made.
+- **Then go back to where the session was:** if a question box was open, ask the
+  same box again, unchanged; if a job is running, go on checking it; if the
+  run had ended, end the reply with the closing feedback line. If the same
+  message also asks for something in scope, refuse first, then handle that.
 - A question about the biology (for example, "what is the yeast orthologue of
   Nqo1?") may be answered briefly, but the answer must end with the same
   warning line, saying that no scan will be run.
 - Do not offer the refusal again as a choice later in the session; the answer
   stays no.
 - Log every refusal in `requested_changes.md` (section "Refused or not
-  possible", "Locked: scope", contact ada@gimm.pt).
+  possible", "Locked: scope", contact ada@gimm.pt) once the run directory
+  exists. If a zip was already built, rebuild it with `package_results.py`
+  after logging, so the zip's `requested_changes.md` holds the refusal, and say
+  so in one line.
 - An out-of-scope request counts as useful feedback: when the end-of-run
   feedback is offered, name this request as the reason (it is one of the
   triggers, with other extra requests, errors and workarounds).
@@ -99,6 +132,10 @@ The four questions are steps 3 to 6 of the repository's `SKILL.md`; it is the
 authority on their wording, options, checks and stops, so follow it there. Ask
 each **separately, and wait** for the answer; assume no default. One rule is
 different here:
+
+**The scope check runs at every box.** An answer that asks for another
+organism, orthologues, other matrices, genomes or scanners gets the refusal of
+*Scope and refusals* first, then the same box again.
 
 **Every question goes in a question box** (`AskUserQuestion`, or the client's
 equivalent), **including the transcription-factor and gene names** (this
@@ -180,6 +217,10 @@ For every stage, send three short messages:
 2. **During** a long stage, after each round: that it is still running, and
    which stage.
 3. **After** it finishes: the result, in one line, before the next stage begins.
+
+A message from the user while a job runs is read like any other: an
+out-of-scope request gets the refusal of *Scope and refusals* first, nothing of
+it is started, and the checking of the running job then goes on.
 
 Expected times, so the messages are consistent:
 
@@ -359,6 +400,13 @@ or problems? Send them to ada@gimm.pt with the subject
 'FT_motif_search_Mmusculus'."* (After a change, the one line on what changed may
 come before the question.)
 
+**Scope at step 8 and after.** A request typed instead of an option, or made
+after a figure change, the zip or the closing line, that asks for another
+organism, orthologues, other matrices, genomes or scanners (for example "the
+same analysis in <another organism>") gets the refusal of *Scope and refusals* first,
+word for word, with nothing of it run; then the step 8 box is asked again, or,
+if the run had ended, the reply ends with the closing line below.
+
 **Logos appear once, in step 3b.** The final message shows only the result: the
 site map, the summary and the outputs note. Do not show the motif logos again
 (not the files in `motif_logos/`, not the logo figures in the rendered report or
@@ -440,7 +488,7 @@ check and the outputs. Do not duplicate those here — walk that one too.
 - [ ] `requested_changes.md` returned to the user as its own file, next to the site map
 - [ ] The genome step's real duration was reported against the "about ten minutes" estimate, with the reason the log shows if it was much faster, and the checks that passed in one line
 - [ ] No genome, API or sequence source substituted for the ones the repository specifies
-- [ ] Any out-of-scope request was refused as *Scope and refusals* says and offered as feedback at the end
+- [ ] Any out-of-scope request, at whatever moment it came (questions, running job, step 8, after the zip or the closing line), was answered with the three refusal lines first, nothing of it was run, the chat went back to its open question (or ended with the closing line), it was logged (the zip rebuilt if it already existed), and it was offered as feedback at the end
 
 ---
 

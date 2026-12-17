@@ -324,7 +324,7 @@ matrix scaling and gene matching. These define the method; changing one produces
 are not comparable with previous runs or with the published analysis.
 
 A settings file that touches a fixed parameter is **rejected**, not silently ignored. If your work genuinely
-needs a different value, contact **sara.salazar@gimm.pt** rather than editing the analysis.
+needs a different value, contact **ada@gimm.pt** rather than editing the analysis.
 
 Each run writes four files, and all four go into every zip:
 

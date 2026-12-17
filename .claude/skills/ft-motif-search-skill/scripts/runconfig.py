@@ -51,7 +51,7 @@ try:
 except ImportError:  # fall back to JSON so the skill still works
     yaml = None
 
-MAINTAINER = "sara.salazar@gimm.pt"
+MAINTAINER = "ada@gimm.pt"
 
 # --------------------------------------------------------------------------
 # The method. Not user-settable.
