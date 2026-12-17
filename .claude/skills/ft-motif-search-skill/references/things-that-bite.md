@@ -13,6 +13,14 @@ estimator, same sequences, made explicit.
 the return code alone is not enough; `RSAT.__call__` greps for it. Do not
 simplify that away.
 
+**The report may link to `cdn.jsdelivr.net` when rendered in a sandbox.** Quarto adds
+`requirejs` and `jquery` to any report with a `text/html` output (every ITables
+table) and embeds them when it can reach the CDN; a sandbox that blocks it (HTTP
+403) leaves two `<script src="https://cdn.jsdelivr.net/…">` links. The ITables
+code itself is embedded and does not use them, so the tables should still work;
+say so once and do not edit the report. Wording: *"Two helper scripts (requirejs, jquery) could not be embedded in the report because the sandbox cannot reach cdn.jsdelivr.net. The tables carry their own code, so the report should still work; if a table shows empty when you open it, open the report with internet access."* This is not the "Failed to fetch
+dynamically imported module" error of the in-Claude viewer.
+
 **There is no `matrix-scan` on PATH.** rsat-core dispatches through a single
 `rsat` entry point. The `matrix-scan-quick` binary that *is* on PATH is a
 different program. The env's `bin` must lead `PATH` or the Perl shebang picks

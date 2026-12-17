@@ -33,6 +33,14 @@ The genes, sites and their positions never pass through this script at all:
 it reads and writes only the SVG. Nothing it does can need "comparable with a
 different window / threshold" caveats, because nothing analytical is touched.
 
+A title gets its own strip at the top of the canvas (the viewBox grows upward, so
+no coordinate changes) and is shrunk if wider than the canvas, so it cannot clip or
+sit on the TSS label.
+
+After the re-export, the copies in results_report/ are updated and the figure
+embedded in the HTML report is swapped for the new PNG (--no-sync-report skips
+this), so the report, the figure files and the zip agree.
+
 After editing, PNG and PDF are regenerated FROM THE EDITED SVG (via cairosvg,
 `pip install cairosvg`) so all three formats in the zip show the same figure;
 skip this with --no-reexport if cairosvg is unavailable, and say so to the
@@ -313,20 +321,91 @@ def _insert_title(root: ET.Element, by_id: dict[str, ET.Element], text: str) -> 
         raise RestyleError("could not centre a new title: no 'xlabel' text found")
     cx = xlabel_text.get("x")
 
-    lane_ys = [_lane_y(e.find(_tag("path"))) for gid, e in by_id.items()
-               if gid.startswith("lane_") and e.find(_tag("path")) is not None]
-    top_y = min(lane_ys) if lane_ys else 20.0
-    title_y = top_y - 25.0  # approximate; nudge with --font-size if it overlaps
-
     g = ET.SubElement(axes, _tag("g"))
     g.set("id", "title")
     t = ET.SubElement(g, _tag("text"))
     t.set("style", "font: 12px 'DejaVu Sans', sans-serif; text-anchor: middle")
     t.set("x", cx)
-    t.set("y", f"{title_y}")
+    t.set("y", "0")  # real position and canvas margin are set by _fit_title()
     t.text = text
     by_id["title"] = g
-    return f"added a title: {text!r} (position is approximate -- check the re-exported image)"
+    return f"added a title: {text!r}"
+
+
+def _num(value: str) -> float:
+    return float(re.match(r"[-\d.]+", value).group(0))
+
+
+def _fit_title(root: ET.Element, by_id: dict[str, ET.Element]) -> list[str]:
+    """Give the title its own strip above the plot and keep it inside the canvas.
+
+    A title sits above the TSS label, with a gap, in a strip added to the top of
+    the canvas by moving the top of the viewBox up (and the SVG height with it).
+    No lane, marker or label is moved: the drawing keeps its own coordinates.
+    A title wider than the canvas is made smaller until it fits. Safe to call
+    again after the title's size or text changes: the strip is recomputed.
+    """
+    g = by_id.get("title")
+    if g is None:
+        return []
+    t = g if g.tag == _tag("text") else g.find(f".//{_tag('text')}")
+    vb = [float(v) for v in root.get("viewBox").split()]
+    msgs: list[str] = []
+
+    style = t.get("style", "")
+    m = re.search(r"font:\s*([\d.]+)px", style)
+    fs = float(m.group(1)) if m else 12.0
+    bold = "bold" in style
+    cx = float(t.get("x"))
+    k = 0.58 if bold else 0.52  # average glyph width / font size, DejaVu Sans
+    avail = 2 * (min(cx - vb[0], vb[0] + vb[2] - cx) - 6)
+    text_len = len(t.text or "")
+    if text_len * k * fs > avail:
+        new_fs = max(7.0, int(avail / (text_len * k)))
+        style = re.sub(r"font:\s*[\d.]+px", f"font: {new_fs:g}px", style)
+        t.set("style", style)
+        msgs.append(f"title font reduced from {fs:g}px to {new_fs:g}px to fit the canvas width")
+        fs = new_fs
+        if text_len * k * fs > avail:
+            msgs.append("WARN  the title is still wider than the canvas at 7px: shorten it")
+
+    tss = by_id.get("tss_label")
+    tss_text = tss.find(f".//{_tag('text')}") if tss is not None else None
+    if tss_text is not None and tss_text.get("y") is not None:
+        size = re.search(r"font-size:\s*([\d.]+)px", tss_text.get("style", ""))
+        ref = float(tss_text.get("y")) - (float(size.group(1)) if size else 8.0)
+    else:
+        lane_ys = [_lane_y(e.find(_tag("path"))) for gid, e in by_id.items()
+                   if gid.startswith("lane_") and e.find(_tag("path")) is not None]
+        ref = (min(lane_ys) if lane_ys else 20.0) - 15.0
+    baseline = ref - 6.0
+    t.set("y", f"{baseline:g}")
+
+    bottom = vb[1] + vb[3]
+    new_top = min(0.0, baseline - 1.05 * fs - 4.0)
+    if abs(new_top - vb[1]) > 1e-6:
+        old_h = vb[3]
+        vb[1], vb[3] = new_top, bottom - new_top
+        root.set("viewBox", " ".join(f"{v:g}" for v in vb))
+        h_attr = root.get("height")
+        if h_attr:
+            unit = h_attr[len(re.match(r"[-\d.]+", h_attr).group(0)):]
+            root.set("height", f"{_num(h_attr) * vb[3] / old_h:g}{unit}")
+    fig = next((e for e in root.iter(_tag("g")) if e.get("id") == "figure_1"), None)
+    strip = by_id.get("title_margin")
+    if fig is not None and new_top < 0:
+        if strip is None:
+            strip = ET.Element(_tag("rect"))
+            strip.set("id", "title_margin")
+            strip.set("style", "fill: #ffffff")
+            fig.insert(0, strip)
+            by_id["title_margin"] = strip
+        strip.set("x", f"{vb[0]:g}"); strip.set("width", f"{vb[2]:g}")
+        strip.set("y", f"{new_top:g}"); strip.set("height", f"{-new_top:g}")
+    msgs.append(f"title placed above the TSS label in a {-new_top:g}pt strip added to the top "
+                "of the canvas; no lane or marker moved" if new_top < 0 else
+                "title placed above the TSS label; no lane or marker moved")
+    return msgs
 
 
 def set_text(root: ET.Element, by_id: dict[str, ET.Element], gid: str, new_text: str) -> str:
@@ -505,6 +584,63 @@ def reexport(svg_path: Path) -> list[str]:
     return msgs
 
 
+def sync_report(svg_path: Path) -> list[str]:
+    """Make results_report/ agree with the restyled figure.
+
+    The notebook copies the three site map files into results_report/ and embeds
+    the figure (as a PNG) in the HTML report. After a restyle both are stale. This
+    copies the new SVG/PNG/PDF over the ones in results_report/ and swaps the PNG
+    embedded in the report, with no re-run of the analysis. The report's image is
+    found by its id (`regulation_interaction_map-*`, the label of the notebook cell
+    that draws it); its displayed width is kept and the height follows the new
+    aspect ratio. If the image cannot be found the report is left as it was and
+    the message says so: the report then still shows the old figure.
+    """
+    import base64
+    import shutil
+    import struct
+
+    rr = svg_path.resolve().parent.parent / "results_report"
+    if not rr.is_dir():
+        return ["no results_report/ next to matrix_scan/: nothing to keep in step"]
+    msgs = []
+    for ext in (".svg", ".png", ".pdf"):
+        src, dst = svg_path.with_suffix(ext), rr / svg_path.with_suffix(ext).name
+        if src.is_file() and dst.is_file():
+            shutil.copy2(src, dst)
+            msgs.append(f"updated results_report/{dst.name}")
+    png = svg_path.with_suffix(".png")
+    reports = sorted(rr.glob("*_report.html"))
+    if not reports:
+        return msgs + ["no HTML report in results_report/: nothing to swap"]
+    if not png.is_file():
+        return msgs + ["WARN  no PNG to embed: the report still shows the OLD figure"]
+    data = png.read_bytes()
+    w_png, h_png = struct.unpack(">II", data[16:24])
+    b64 = base64.b64encode(data).decode()
+    pat = re.compile(r'<img\b[^>]*\bid="regulation_interaction_map[^"]*"[^>]*>')
+    for rep in reports:
+        html = rep.read_text(encoding="utf-8")
+        hits = list(pat.finditer(html))
+        if len(hits) != 1:
+            msgs.append(f"WARN  {rep.name}: found {len(hits)} site map image(s) (expected 1); "
+                        "the report still shows the OLD figure")
+            continue
+        tag = hits[0].group(0)
+        new = re.sub(r'src="data:image/png;base64,[A-Za-z0-9+/=]+"', f'src="data:image/png;base64,{b64}"', tag)
+        wm = re.search(r'\bwidth="(\d+)"', new)
+        if wm:
+            wd = int(wm.group(1))
+            new = re.sub(r'\bheight="\d+"', f'height="{round(wd * h_png / w_png)}"', new)
+        if new == tag:
+            msgs.append(f"WARN  {rep.name}: the site map image is not an embedded PNG; "
+                        "the report still shows the OLD figure")
+            continue
+        rep.write_text(html[:hits[0].start()] + new + html[hits[0].end():], encoding="utf-8")
+        msgs.append(f"swapped the site map embedded in {rep.name} for the restyled PNG")
+    return msgs
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("svg", type=Path, help="the sitemap_*.svg to edit, in place")
@@ -518,6 +654,9 @@ def main() -> int:
                     help=f"SHAPE is one of: {', '.join(SHAPES)}")
     ap.add_argument("--no-reexport", action="store_true",
                     help="skip regenerating PNG/PDF from the edited SVG")
+    ap.add_argument("--no-sync-report", action="store_true",
+                    help="do not copy the restyled files into results_report/ or swap the "
+                         "figure embedded in the HTML report (then the report is out of date)")
     ap.add_argument("--log", metavar="PATH",
                     help="append this run's applied changes to a requested_changes.md "
                          "register at PATH (created if missing)")
@@ -552,6 +691,15 @@ def main() -> int:
         print(f"FAIL  {e}", file=sys.stderr)
         print("      nothing was written.", file=sys.stderr)
         return 1
+
+    if "title" in by_id and (any(sp.partition("=")[0] == "title" for sp in args.set_text + args.font_size)
+                             or "title" in args.bold):
+        try:
+            messages.extend(_fit_title(root, by_id))
+        except RestyleError as e:
+            print(f"FAIL  {e}", file=sys.stderr)
+            print("      nothing was written.", file=sys.stderr)
+            return 1
 
     if not messages:
         print("FAIL  no edit requested (pass at least one of --recolor, --hide-gene, "
@@ -588,8 +736,12 @@ def main() -> int:
     for m in messages:
         print(f"      {m}", file=sys.stderr)
     if not args.no_reexport:
-        for m in reexport(args.svg):
+        re_msgs = reexport(args.svg)
+        for m in re_msgs:
             print(f"      {m}", file=sys.stderr)
+        if not args.no_sync_report and not any(m.startswith("WARN") for m in re_msgs):
+            for m in sync_report(args.svg):
+                print(f"      {m}", file=sys.stderr)
     if args.log:
         print(f"      {_append_log(Path(args.log), args.svg.name, messages)}", file=sys.stderr)
     return 0

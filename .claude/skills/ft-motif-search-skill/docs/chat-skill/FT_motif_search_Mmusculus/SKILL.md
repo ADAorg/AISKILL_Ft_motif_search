@@ -385,6 +385,12 @@ setsid nohup bash -c '
 Wait for `STAGE render exit 0`. Any other exit code is a failure to report, not a
 reason to render again in the foreground.
 
+After the render, check the report for links to the web and say what the repository
+skill's step 7 says to say (two helper scripts could not be embedded because the
+sandbox cannot reach `cdn.jsdelivr.net`; the tables should still work):
+`grep -c 'cdn.jsdelivr.net' /home/claude/runs/<timestamp>/results_report/*_report.html`.
+Say nothing if it finds none.
+
 `FTMOTIF_RESULTS` keeps the outputs out of the clone's `Results/`. `FTMOTIF_PROJECT`
 is needed because the run directory is outside the clone; without it the
 notebook falls back to a path on the maintainer's server. Execute with
@@ -397,7 +403,10 @@ clone again, and redo the run.
 After the render, follow step 8 of the repository skill: show the site map PNG
 (the result only, no motif logos) and hand back the SVG and PDF, then ask its single-select question (`Build the
 zip`, `Change how the figure looks`, `No, the image is enough`) and repeat it
-after every change. **Do not build the zip on your own.** Build it only after
+after every change. After each change, read the output of `restyle_sitemap.py`: it
+updates the figure files in `results_report/` and the figure inside the HTML
+report, and says `WARN` if it could not; then the report still shows the old
+figure, so tell the user before any zip. **Do not build the zip on your own.** Build it only after
 the user chooses `Build the zip`, last, from the final state, and rebuild it if
 a change comes afterwards:
 

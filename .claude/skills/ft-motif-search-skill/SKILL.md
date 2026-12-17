@@ -411,6 +411,11 @@ panel (37 genes, 5 kb) over the run's outputs and modifies a tracked file. This
 happened in a test run. One `quarto render` also runs the analysis once;
 executing first and rendering afterwards runs it twice.
 
+After the render, run `grep -c 'cdn.jsdelivr.net' runs/<YYYYMMDD_HHMM>/results_report/*_report.html`.
+If it finds links, say once, in the closing message, what `references/things-that-bite.md`
+says to say (two helper scripts not embedded; the tables should still work);
+do not edit the report or render again. If it finds none, say nothing.
+
 #### Settings and run records
 
 Read `references/settings-and-locks.md` for what is settable or locked and for
@@ -456,6 +461,12 @@ changed, apply it as `references/presentation-changes.md` says
 question again. Repeat until the user picks one of the other two options. Log
 every change in `requested_changes.md`, and write `run_log.md` again from the
 final state.
+
+After every change, read `restyle_sitemap.py`'s output: it updates the figure
+files in `results_report/` and the figure inside the HTML report. On a `WARN` (or
+`--no-sync-report`, or no cairosvg) the report still shows the old figure: tell
+the user, and build no zip until they decide. After a notebook-copy edit and
+`quarto render`, the report is rebuilt with the figure.
 
 The zip is built **last, from the final state**. Never build it before the user
 has chosen it, and never build one while a change is still pending. If a change
