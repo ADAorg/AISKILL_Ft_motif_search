@@ -12,7 +12,8 @@ choice that belongs to the user.
 
 Ask in a plain message:
 *"Which transcription factors should I scan for? (mouse symbols as written in
-CIS-BP; case does not matter)"*. Give no example names. Then:
+CIS-BP, e.g. Spic, Nfe2l2, Bach1; case does not matter)"*. The examples show the
+format only; never offer names as answer options. Then:
 
 ```bash
 python .claude/skills/ft-motif-search-skill/scripts/check_motifs.py Data/Mus_musculus_*_CISBP --tfs Spic Nfe2l2 Bach1 ...
@@ -54,7 +55,9 @@ genes).
 
 Show, for each factor with **several** matrices, what the check returned: a short
 table (accession, length, level, `D`/`I`, type and source, duplicate flag) and the
-sequence logos. A factor with a single matrix gets no table and no logo here: its
+sequence logos. Make the source a link to its study (`source_url`, a PubMed page,
+for example [Jolma 2013](https://pubmed.ncbi.nlm.nih.gov/23332764/)); CIS-BP itself
+has no page that can be linked per factor or matrix. A factor with a single matrix gets no table and no logo here: its
 details go in the description of its option below, and its logo is shown only if
 the user asks. Draw the logos with the same command plus
 `--logos runs/<YYYYMMDD_HHMM>/motif_logos` and display the PNGs in the chat; if

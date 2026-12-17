@@ -226,8 +226,9 @@ Step 7 writes the result into the notebook copy; the accessions chosen go in
 ### 4. Ask for the gene symbols, check them, and stop again
 
 Ask in a plain message: *"Which gene symbols should I scan? (mouse symbols, as
-MGI writes them; case does not matter)"*. Give no example symbols: which genes
-are scanned is the user's choice. Take the gene symbols, then:
+MGI writes them, e.g. Hmox1, Gclm, Nqo1; case does not matter)"*. The examples
+show the format only; never offer names as answer options. Take the gene
+symbols, then:
 
 ```bash
 python .claude/skills/ft-motif-search-skill/scripts/check_genes.py <genomic.refseq_select_mrna.gff> --genes Spic Nfe2l2 Hmox1 ...

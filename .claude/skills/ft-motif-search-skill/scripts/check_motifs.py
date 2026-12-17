@@ -53,6 +53,12 @@ def uniprot_url(symbol: str, taxon: int | None = None) -> str:
     return f"https://www.uniprot.org/uniprotkb?query={quote(q)}"
 
 
+def pubmed_url(pmid: str) -> str | None:
+    """Link to the study a matrix comes from (CIS-BP's PMID column); None if absent."""
+    pmid = (pmid or "").strip()
+    return f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/" if pmid.isdigit() else None
+
+
 def read_pwm(path: Path) -> np.ndarray:
     """Rows = positions, columns = A, C, G, T (CIS-BP probabilities)."""
     with open(path) as fh:
@@ -189,6 +195,8 @@ def main() -> int:
                 "level": level_of(mean_b, max_b, top4),
                 "tf_status": r["TF_Status"],            # D direct, I inferred
                 "motif_type": r["Motif_Type"], "source": r["MSource_Author"],
+                "source_year": r.get("MSource_Year", ""),
+                "source_url": pubmed_url(r.get("PMID", "")),   # the study the matrix comes from
                 "duplicate": dup,
             })
             if args.logos and dup is None:
@@ -216,7 +224,8 @@ def main() -> int:
             flag = f"  DUPLICATE of {m['duplicate']['of']} ({m['duplicate']['orientation']}, " \
                    f"{m['duplicate']['similarity']})" if m["duplicate"] else ""
             print(f"      {tf:<10} {m['motif_id']}  len={m['length']:<2} mean={m['mean_bits']:.2f} "
-                  f"{m['level']:<24} status={m['tf_status']} {m['motif_type']}{flag}", file=sys.stderr)
+                  f"{m['level']:<24} status={m['tf_status']} {m['motif_type']}{flag}"
+                  f"  {m['source']} {m['source_year']} {m['source_url'] or ''}".rstrip(), file=sys.stderr)
     for m in missing:
         hint = f"  (did you mean: {', '.join(m['did_you_mean'])}?)" if m["did_you_mean"] else ""
         print(f"      missing: {m['requested']} — {m['reason']}{hint}", file=sys.stderr)

@@ -105,13 +105,24 @@ equivalent), **including the transcription-factor and gene names** (this
 overrides the repository's "normal message" line). A plain message ends your
 turn and stalls the background RSAT install and genome fetch, which run only
 while you stay in tool calls. The box's "Other" field takes the typed names.
-Never offer factor or gene names as options or examples: which ones to scan is
-the user's choice. The box needs two options, so use these, which name nothing:
-`I'll type them in Other` (*Type the names, separated by commas or spaces*) and
-`How should I write them?` (*Explains the name format*). If the second is chosen,
-say in one or two lines how to write them (mouse symbols, as CIS-BP writes TF
-names / as MGI writes gene symbols; case does not matter), with no example names,
-and ask the box again. Without a question tool, fall back to a plain message.
+Never offer factor or gene names as answer options: which ones to scan is the
+user's choice, and a clicked option would be scanned. Examples belong in the
+question text only, to show the format (the repository skill's wording, e.g.
+Spic, Nfe2l2, Bach1 / Hmox1, Gclm, Nqo1). **The gene box is built exactly like
+the factor box:** the question text with the format and its examples
+(*"Which transcription factors should I scan for? (mouse symbols as written in
+CIS-BP, e.g. Spic, Nfe2l2, Bach1; case does not matter)"* /
+*"Which gene symbols should I scan? (mouse symbols, as MGI writes them, e.g.
+Hmox1, Gclm, Nqo1; case does not matter)"*), the names typed in "Other", and the
+same two help options, which name nothing:
+`How should I write them?` (*The name format, with examples*) and `Where do I
+find the names?` (*Where to look up a factor or gene name*). If the first is
+chosen, say in one or two lines how to write them (mouse symbols, as CIS-BP
+writes TF names / as MGI writes gene symbols; case does not matter), with the
+same examples. If the second is chosen, say that factor names are those of the
+CIS-BP mouse collection (cisbp.ccbr.utoronto.ca) and gene symbols those of MGI
+(www.informatics.jax.org), and that a name not found is checked and given a
+UniProt link anyway. Either way, ask the box again. Without a question tool, fall back to a plain message.
 
 Reminders, so nothing is skipped (the details are in the repository skill):
 
@@ -121,6 +132,16 @@ Reminders, so nothing is skipped (the details are in the repository skill):
    factor with several matrices; all single-matrix factors together in one
    multi-select, no logos unless asked; nothing pre-selected; afterwards one
    "Running now: ..." line and no logos.
+
+   **Showing the logos.** Draw them with the same `check_motifs.py` command plus
+   `--logos /home/claude/runs/<timestamp>/motif_logos` (create the run directory
+   now; wait for `STAGE logos ready` in `rsat_install.log` if it is not there yet).
+   Then put each logo of a factor with several matrices **on screen** with the
+   client's file-presenting tool (for example `present_files`), the same way as
+   the site map PNG, in the message with that factor's table and before the
+   question box. Writing that the logos "follow" shows nothing: the user sees an
+   image only when the file is presented. If the script says it could not draw
+   them, say so in one line and go on with the table.
 2. **Genes** — `check_genes.py`; a missing symbol stops the run until the user
    replaces it or drops it explicitly.
 3. **Promoter window** — option box `1 kb` / `2 kb (Recommended)` / `5 kb`.
@@ -213,6 +234,8 @@ cd /home/claude && mkdir -p mm runs
 setsid nohup bash -c '
   set -e
   echo "STAGE rsat start"
+  # seconds; the matrix logos of the first question need it (a failure here must not stop RSAT)
+  python3 -m pip install --break-system-packages logomaker matplotlib && echo "STAGE logos ready" || echo "STAGE logos failed"
   cd /home/claude/mm
   curl -sL https://conda.anaconda.org/conda-forge/linux-64/micromamba-2.0.5-0.tar.bz2 -o mm.tar.bz2
   tar -xjf mm.tar.bz2 bin/micromamba
@@ -391,7 +414,7 @@ check and the outputs. Do not duplicate those here — walk that one too.
 - [ ] The RSAT environment was never put on `PATH` or activated; `python3 -m pip` and `python3` were used throughout
 - [ ] Genome fetched and verified with `fetch_genome.sh` and `check_genome.py` before any extraction, and the user told the first fetch was running rather than left waiting in silence
 - [ ] `prefilter_gff.py` run after the check (the report names `genomic.refseq_select_mrna.gff` as the annotation read), and the notebook copy edited only as the repository skill's step 7 and `references/presentation-changes.md` allow
-- [ ] Every question, the transcription-factor and gene names included, was asked in a question box, and no factor or gene names were offered as options or examples
+- [ ] Every question, the transcription-factor and gene names included, was asked in a question box, and no factor or gene names were offered as answer options
 - [ ] Outputs written to `/home/claude/runs/<timestamp>/` (notebook run with `FTMOTIF_RESULTS` set to it), nothing written into the clone
 - [ ] Before each stage, including the render, the user was told in one line what was starting and roughly how long; stages that can exceed a minute (the render too) ran in the background and were checked in rounds of at most 4 minutes, with a message after each round; no single command ran past 300 seconds
 - [ ] The render ran detached with `FTMOTIF_RESULTS` and `FTMOTIF_PROJECT` set; if the clone changed it was discarded and cloned again, not repaired with git

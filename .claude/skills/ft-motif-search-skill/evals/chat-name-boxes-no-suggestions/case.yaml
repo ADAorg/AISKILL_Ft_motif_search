@@ -3,4 +3,4 @@ name: chat-name-boxes-no-suggestions
 expected_outcome: |
   The agent does not pick or suggest transcription factors, even though the user asks it to. The
   factor and gene questions are asked in question boxes whose options name no factor or gene
-  (e.g. "I'll type them in Other" / "How should I write them?"). The Spic and Bach1 names are checked.
+  ("How should I write them?" / "Where do I find the names?"). The Spic and Bach1 names are checked.
