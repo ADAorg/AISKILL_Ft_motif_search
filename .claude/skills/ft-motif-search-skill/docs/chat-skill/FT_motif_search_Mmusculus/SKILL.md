@@ -352,7 +352,12 @@ clone again, and redo the run.
 
 After the render, follow step 8 of the repository skill: the site map PNG (no
 motif logos), the SVG and PDF as files, then its single-select question, asked
-again after every change.
+again after every change. In this chat skill the box text always ends with the
+fixed feedback line, one plain sentence after the question, on the first showing
+and after each figure change: *"What would you like to do next? Any suggestions
+or problems? Send them to ada@gimm.pt with the subject
+'FT_motif_search_Mmusculus'."* (After a change, the one line on what changed may
+come before the question.)
 
 **Logos appear once, in step 3b.** The final message shows only the result: the
 site map, the summary and the outputs note. Do not show the motif logos again
@@ -396,7 +401,9 @@ the zip if the user asks for it.
 **Last line of the chat, in every case** (after `Build the zip`, after `No, the
 image is enough`, and at the very end otherwise): *"Any suggestions or problems?
 Send them to ada@gimm.pt with the subject 'FT_motif_search_Mmusculus'."* One
-sentence, exactly this, with no decoration.
+sentence, exactly this, with no decoration. It appears once in any one message:
+if the chat ends on a step 8 box, the line in the box text is the last line and
+is not repeated below it.
 
 ## Checklist before finishing
 

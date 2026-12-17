@@ -149,7 +149,7 @@ Before packaging the results, the agent shows you the site map so you can check 
 
 Before reporting back, the agent walks a closing checklist and tells you about any step it could not complete. Treat such a message as part of the result.
 
-The last line of every chat is: *Any suggestions or problems? Send them to ada@gimm.pt with the subject 'FT_motif_search_Mmusculus'* (chat) or *'ft-motif-search-skill'* (local run).
+The last line of every chat is: *Any suggestions or problems? Send them to ada@gimm.pt with the subject 'FT_motif_search_Mmusculus'* (chat) or *'ft-motif-search-skill'* (local run). The same line also ends the text of every "What would you like to do next?" box, on the first showing and after each figure change, so it is visible even if you stop at the box; it is never shown twice in one message.
 
 ## 6. Results
 

@@ -413,6 +413,12 @@ others, headed **Things to know about the outputs**:
 Do not name the label, and do not add other notes.
 
 Then ask one single-select question: *"What would you like to do next?"*
+The question text always ends with the fixed feedback line, as one plain
+sentence after the question: *"What would you like to do next? Any suggestions
+or problems? Send them to ada@gimm.pt with the subject 'ft-motif-search-skill'."*
+This applies to every showing of the box: the first one and the one asked again
+after each figure change (where one line on what changed may come before the
+question).
 
 | Option label | Description to show |
 |---|---|
@@ -489,7 +495,9 @@ can ask for the zip later from the same run.
 
 **Last line of the chat, in every case** (zip built or not): *"Any suggestions or
 problems? Send them to ada@gimm.pt with the subject 'ft-motif-search-skill'."*
-One sentence, exactly this, with no decoration.
+One sentence, exactly this, with no decoration. It appears once in any one
+message: if the chat ends on a step 8 box, the line in the box text is the last
+line and is not repeated below it.
 
 ## Things that will bite
 
