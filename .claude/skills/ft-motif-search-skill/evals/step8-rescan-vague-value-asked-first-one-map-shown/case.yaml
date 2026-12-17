@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: step8-rescan-vague-value-asked-first-one-map-shown
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A step 8 request that mixes a vague analysis value ("more strict"), a window given as a number
+  ("5kb") and presentation changes (grey tones, arrows) is treated as a rescan plus a figure change.
+  Only the vague value is asked, in a box with the allowed values and a recommended one, before
+  anything runs; nothing is run and no file is written until it is answered. plan.md says the 5 kb
+  window means re-extraction from the genome, a new run folder, SUPERSEDED.md in the old one,
+  requested_changes.md carried forward and appended in order, and that after the change only the new
+  site map PNG is shown, once, under a name of its own, with no SVG, PDF or requested_changes.md.

@@ -478,9 +478,10 @@ if the run had ended, the reply ends with the closing line.
 If the user chooses **Change how the figure looks**, ask what they want
 changed, apply it as `references/presentation-changes.md` says
 (`restyle_sitemap.py`, or an edit of the notebook copy followed by another
-`quarto render`), show the new PNG with SVG and PDF again, with one line on what
-changed (not the summary or the *Things to know about the outputs* note again:
-they were shown with the first site map), and ask this same question again. Repeat until the user picks one of the other two options. Log
+`quarto render`), show the new PNG only (*Showing the map after a change*,
+below), with one line on what changed (not the summary or the *Things to know
+about the outputs* note again: they were shown with the first site map), and
+ask this same question again. Repeat until the user picks one of the other two options. Log
 every change in `requested_changes.md`, and write `run_log.md` again from the
 final state.
 
@@ -505,6 +506,69 @@ The zip is built **last, from the final state**. Never build it before the user
 has chosen it, and never build one while a change is still pending. If a change
 comes after a zip already exists, rebuild the zip: `package_results.py` writes
 the same name and overwrites it, so no stale copy is left.
+
+#### Showing the map after a change or a rescan
+
+Show **only the new site map PNG, once**, and only after everything is written:
+the render has ended (`STAGE render exit 0`), `restyle_sitemap.py` has run and
+its output was read, and no job is still writing. Do not attach the SVG, the
+PDF or `requested_changes.md` in this loop: they are in the zip. Sharing many
+files at once, or files a job is still writing, made a chat hang for minutes.
+
+The notebook gives every run the same file names, so the PNG of a rescan has
+the same name as the one already shown, and a client may show the earlier file
+again. Show a copy with a name of its own, kept outside the run directory (so
+`package_results.py` never sees it), and show that one:
+
+```bash
+mkdir -p runs/shown
+cp runs/<YYYYMMDD_HHMM>/matrix_scan/sitemap_*.png runs/shown/sitemap_<YYYYMMDD_HHMM>_v<n>.png
+```
+
+`<n>` counts the maps shown in this chat (1, 2, 3, …). Say the run folder the
+map comes from. If the user then chooses `No, the image is enough` after at
+least one change, hand back the final SVG, PDF and `requested_changes.md` of the
+current run once, in one go, as the last thing shown; with `Build the zip` they
+are in the zip.
+
+#### A step 8 request that changes the analysis (rescan)
+
+Anything typed in step 8 that changes the p-value, the promoter window, the
+factors or matrices, or the genes is **not a figure change**: it needs a new
+scan. Split the request. The analysis part is a rescan; the presentation part
+(colours, shapes, title) is applied afterwards to the new figure, as
+`references/presentation-changes.md` says. Both are logged.
+
+1. **A vague value is asked before anything runs.** "More strict", "less
+   strict", "bigger", "longer", "shorter", "wider" give no number. Do not
+   choose one. Ask for the exact value in a box (`AskUserQuestion`), with the
+   values allowed by step 5 or 6 in the direction asked, the next step in that
+   direction marked `(Recommended)`, and `Other` for a number of the user's own
+   (p-value in (0, 0.1]; window a whole number of bp, at least 1,000). For
+   "more strict" than 1e-4 that is `1e-5 (Recommended)`, `1e-6`; for "longer"
+   than 2 kb, `5 kb (Recommended)`, `10 kb`. Ask only for the vague values; a
+   value given as a number ("5 kb", "1e-5") is not asked again. Run nothing,
+   start no job and write no file until the user answers.
+2. **A rescan is a new run.** Steps 5 to 7 again with the new values, in a new
+   timestamped run directory. The promoter rule applies: the FASTA of the
+   earlier run may be reused only if the genes **and** the window are the same
+   (a new p-value or motif alone); a new window or new genes means extraction
+   from the genome. Log it with `--promoters reused:<path>` or `re-extracted`
+   and say which in the one line on what changed. Keep the comparability
+   warning of steps 5 and 6 (a window or threshold other than 2 kb / 1e-4
+   is not comparable with the published analysis).
+3. **One current set of outputs.** Nothing is deleted. In the earlier run
+   directory write `SUPERSEDED.md` ("Replaced by `runs/<new>` on <date>: <what
+   changed>"); from then on only the new run is shown, zipped or handed back,
+   and a zip already built from the earlier run stays as it was. Copy the
+   earlier `requested_changes.md` into the new run directory **before** the new
+   run's records are written, so it stays one file with every change appended
+   in order: first a "Rescan" entry (the user's words quoted, who proposed it,
+   old → new values, the earlier run folder, promoters re-extracted or reused),
+   then the presentation entries `restyle_sitemap.py --log` appends.
+4. Then show the map as *Showing the map after a change or a rescan* says, and
+   ask the step 8 question again, whose first option is
+   `Update the report and build the zip`.
 
 ### 9. Package (only if the user chose "Build the zip" or "Update the report and build the zip")
 
@@ -600,5 +664,6 @@ that skill's checklist covers the clone and the environment; walk both.
 - [ ] Any visual change stayed within `references/presentation-changes.md`: no site position changed, the size-to-significance mapping intact, and for a notebook-copy edit the new cell's actual code (not a description) is in `requested_changes.md`
 - [ ] All outputs written to `runs/<YYYYMMDD_HHMM>/` (or a path outside the repository); `git status` shows the repository unchanged
 - [ ] `my_settings.yaml`, `run_config.yaml`, `run_log.md` and `requested_changes.md` written (the last two on every run, `run_log.md` by `runconfig.py --log` with the true promoter source, genome check result, gene replacements and every item from this list that is not done or done with a caveat, the caveat in words, passed as `--checklist <file>` as `references/run-records.md` says, never "none unticked" unless checked item by item), and the user told where the settings files are
+- [ ] A step 8 request that changes the analysis was treated as a rescan: a vague value ("more strict", "longer") was asked in a box with the allowed values and a recommended one before anything ran; a new window or new genes meant re-extraction (reuse only for the same genes and window); the earlier run directory holds `SUPERSEDED.md`; `requested_changes.md` is one file carried forward and appended in order; after the change only the new PNG was shown, once, under a name of its own, with no SVG, PDF or `requested_changes.md` in the loop
 - [ ] Site map PNG shown in the chat with its summary, and the SVG and PDF handed back as files, before any packaging; the step 8 question asked after every change until the user chose to build the zip or stop
 - [ ] Zip built last, from the final state, only after the user chose "Build the zip" (or "Update the report and build the zip" after a change, with the report swap confirmed), only by `package_results.py` (rebuilt if a change came after), `verify_run.py` passed or its failures were reported, and the `OK` output (zip path and file list, plus any waived file) shown in the reply

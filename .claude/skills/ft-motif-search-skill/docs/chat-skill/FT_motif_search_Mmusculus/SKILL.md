@@ -444,9 +444,30 @@ Step 8's figure-change rules, in short:
   `results_report/`. A `WARN` in its output means the report still shows the old
   figure: tell the user before any zip.
 - A long title is shrunk and wrapped by the script; never ask to shorten it.
-- After a change: the new PNG, SVG and PDF with one line on what changed (no
-  summary or outputs note again), and the first option becomes `Update the
-  report and build the zip` (confirm the report swap line first).
+- After a change: **only the new PNG**, shown once, with one line on what
+  changed (no summary or outputs note again), and the first option becomes
+  `Update the report and build the zip` (confirm the report swap line first).
+  Do not present the SVG, the PDF or `requested_changes.md` in this loop: three
+  files at once, some still being written, left a chat hanging on "sharing
+  files" for minutes. Present the PNG only after the render has ended
+  (`STAGE render exit 0`), `restyle_sitemap.py` has run and nothing is still
+  writing. The notebook gives every run the same file names, so present a copy
+  with a name of its own, outside the run directory (the zip never sees it):
+  `mkdir -p /home/claude/shown && cp /home/claude/runs/<timestamp>/matrix_scan/sitemap_*.png /home/claude/shown/sitemap_<timestamp>_v<n>.png`
+  (`<n>` = 1, 2, 3… for each map shown in this chat), and name the run folder it
+  comes from. If the user then chooses `No, the image is enough`, present the
+  final SVG, PDF and `requested_changes.md` of the current run once, together,
+  as the last thing shown; with the zip they are inside it.
+- **A step 8 request that changes the analysis** (p-value, window, factors,
+  matrices, genes) is a rescan, not a figure change: follow *A step 8 request
+  that changes the analysis (rescan)* in the repository skill. In short: a
+  vague value ("more strict", "longer") is asked in a box first, with the allowed
+  values and a recommended one, and **nothing runs until the user answers**; a
+  new window or new genes means re-extraction (this session's FASTA is reused
+  only for the same genes and window); the earlier run directory
+  (`/home/claude/runs/<old>`) gets `SUPERSEDED.md` and is not shown or zipped
+  again; `requested_changes.md` is carried into the new run directory and
+  appended in order; the comparability warning stays.
 
 **Do not build the zip on your own.** Build it only after the user chooses
 `Build the zip` (or `Update the report and build the zip`), last, from the final
@@ -458,8 +479,9 @@ python /home/claude/ftmotif/.claude/skills/ft-motif-search-skill/scripts/package
 ```
 
 Show the script's `OK` output (zip path and file list) and the `verify_run.py`
-lines in the reply. Hand back `requested_changes.md` as a file next to the site
-map, whether or not a zip was built. **Do not hand back the HTML report as a
+lines in the reply. Hand back `requested_changes.md` as a file once the user has chosen
+`Build the zip` or `No, the image is enough`, whether or not a zip was built;
+never in the figure-change loop. **Do not hand back the HTML report as a
 separate file or preview it:** say that it is inside the zip. Add this warning
 once, in the same message: the report's tables are interactive and only show
 after the zip is downloaded and the HTML report is opened in a browser; a
@@ -508,7 +530,8 @@ check and the outputs. Do not duplicate those here — walk that one too.
 - [ ] Before each stage, including the render, the user was told in one line what was starting and roughly how long; stages that can exceed a minute (the render too) ran in the background and were checked in rounds of at most 4 minutes, with a message after each round; no single command ran past 300 seconds
 - [ ] The render ran detached with `FTMOTIF_RESULTS` and `FTMOTIF_PROJECT` set; if the clone changed it was discarded and cloned again, not repaired with git
 - [ ] The HTML report was not handed back as a separate file or previewed; the reply says it is in the zip and carries the one warning to download the zip and open the HTML in a browser
-- [ ] `requested_changes.md` returned to the user as its own file, next to the site map
+- [ ] `requested_changes.md` returned to the user as its own file at the end (after `Build the zip` or `No, the image is enough`), not in the figure-change loop
+- [ ] After a figure change or a rescan only the new site map PNG was presented, once, under a name of its own and after every job had ended; no SVG, PDF or `requested_changes.md` in the loop; a vague analysis value ("more strict", "longer") was asked in a box before anything ran; the earlier run directory carries `SUPERSEDED.md` and `requested_changes.md` is one file appended in order
 - [ ] The genome step's real duration was reported against the "about ten minutes" estimate, with the reason the log shows if it was much faster, and the checks that passed in one line
 - [ ] No genome, API or sequence source substituted for the ones the repository specifies
 - [ ] Any out-of-scope request, at whatever moment it came (questions, running job, step 8, after the zip or the closing line), was answered with the three refusal lines first, nothing of it was run, the chat went back to its open question (or ended with the closing line), it was logged (the zip rebuilt if it already existed), and it was offered as feedback at the end
