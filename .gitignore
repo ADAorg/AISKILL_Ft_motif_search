@@ -62,3 +62,9 @@ Data/ncbi_dataset_RefSeq_GCF_000001635.27/*.gz
 Data/ncbi_dataset_RefSeq_GCF_000001635.27/*.gz.*
 Data/ncbi_dataset_RefSeq_GCF_000001635.27/SHA256SUMS
 Data/ncbi_dataset_RefSeq_GCF_000001635.27/genomic.refseq_select_mrna.gff
+
+# Internal project files (kept locally, not published)
+CLAUDE.md
+CHANGELOG.md
+PROMPT_*.md
+.claude/skills/ft-motif-search-skill/docs/FT_Motif_Search_development_record.docx
